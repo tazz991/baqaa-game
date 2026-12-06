@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>البقاء للأذكى</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&family=Lalezar&display=swap">
+<style>
+/* الخطة: ساحة داكنة بلون الغابة، وبطاقات بلون العظم تحمل الأرقام والأسئلة، ولونان للفريقين (زعفراني وسماوي) يملكان كل ما يخص الفريق. لوحة النتيجة في الأعلى وتحتها ستة أعمدة للفئات. عالم بصري واحد بلا وضع فاتح. */
+:root{--ink:#0c2721;--moss:#133830;--fern:#22594c;--bone:#f4eddd;--bone-ink:#0f211c;--mute:#a3bcb2;--a:#ffb627;--b:#6fd3f3;--bad:#ff8172;
+--display:'Lalezar','Alexandria',Tahoma,sans-serif;--body:'Alexandria','Segoe UI',Tahoma,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--bone);font-family:var(--body);font-size:16px;line-height:1.6}
+main{min-height:100%;display:grid}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.home,.setup{width:100%;max-width:1120px;margin:0 auto;padding:clamp(24px,5vw,56px) 16px 72px;display:grid;gap:26px;align-content:start}
+.hero{display:grid;gap:14px}
+.hero h1{font-family:var(--display);font-weight:400;font-size:clamp(3.4rem,13vw,8.5rem);line-height:1}
+.hero h1 b{font-weight:400;color:var(--a)}
+.lede{color:var(--mute);max-width:54ch;font-size:1.05rem}
+.facts{display:flex;flex-wrap:wrap;gap:8px 30px;list-style:none;padding:0;margin:4px 0 0}
+.facts li{display:flex;align-items:baseline;gap:8px;color:var(--mute)}
+.facts b{font-family:var(--display);font-weight:400;font-size:2.3rem;line-height:1;color:var(--bone)}
+.panel{background:var(--moss);border:1px solid var(--fern);border-radius:20px;padding:clamp(16px,3vw,26px);display:grid;gap:16px}
+.panel>header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.step{font-family:var(--display);font-size:2rem;line-height:1;color:var(--a)}
+.panel h2{font-size:1.25rem;font-weight:800}
+.hint{color:var(--mute);font-size:.9rem;font-weight:400}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:.6em 1.15em;border-radius:12px;background:var(--fern);color:var(--bone);font-weight:600;transition:transform .12s,background .12s}
+.btn:hover{background:#2b6d5d}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--fern)}
+.btn.primary{background:var(--bone);color:var(--bone-ink);font-weight:800}
+.btn.primary:hover{background:#fff}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.big{font-family:var(--display);font-weight:400;font-size:1.9rem;line-height:1.2;padding:.3em 1.3em .2em;border-radius:16px}
+.names,.times{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.times{max-width:560px}
+.field{display:grid;gap:6px}
+.field label{font-size:.9rem;color:var(--mute);display:flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block;flex:none}
+.field input,.field select{background:var(--ink);border:1.5px solid var(--fern);border-radius:12px;padding:.65em .9em;width:100%;min-width:0}
+.pickbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.picknow{font-weight:600;display:flex;align-items:center;gap:8px}
+.pickbar .btn{font-size:.9rem}
+.group{display:grid;gap:8px}
+.group h3{font-size:.85rem;font-weight:600;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:.5em 1em;border-radius:999px;background:var(--ink);box-shadow:inset 0 0 0 1.5px var(--fern);font-weight:600;transition:background .12s,color .12s}
+.chip:hover{box-shadow:inset 0 0 0 1.5px var(--bone)}
+.chip[data-t="0"]{background:var(--a);color:var(--bone-ink);box-shadow:none}
+.chip[data-t="1"]{background:var(--b);color:var(--bone-ink);box-shadow:none}
+.art{display:inline-grid;place-items:center;flex:none;width:var(--s,28px);height:var(--s,28px);border-radius:28%;background:var(--bone);padding:calc(var(--s,28px)*.14)}
+.art svg,.art img{display:block;width:100%;height:100%;object-fit:contain}
+.chip.has-art{display:inline-flex;align-items:center;gap:8px;padding-block:.3em;padding-inline:.4em 1em}
+.liferow{display:grid;gap:8px}
+.who{display:flex;align-items:center;gap:8px;font-weight:600}
+.liferow .chip[aria-pressed="true"]{background:var(--c);color:var(--bone-ink);box-shadow:none}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px 24px;list-style:none;padding:14px 0 0;margin:0;border-top:1px dashed var(--fern)}
+.legend li{font-size:.9rem;color:var(--mute)}
+.legend b{color:var(--bone);font-weight:600}
+.legend i{font-style:normal;font-size:.76rem;box-shadow:inset 0 0 0 1px var(--fern);border-radius:99px;padding:.1em .7em;margin-inline-start:8px;white-space:nowrap}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}
+.start{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.start .panel{align-content:start}
+.joinrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.codein{font-family:var(--display);font-size:2rem;line-height:1.4;letter-spacing:.28em;text-align:center;text-transform:uppercase;direction:ltr;width:6.4em;background:var(--ink);border:1.5px solid var(--fern);border-radius:12px;padding:.12em 0 0 .28em}
+.code{display:inline-flex;gap:.22em;direction:ltr;flex:none;font-size:var(--cs,2.4rem)}
+.code i{font-style:normal;font-family:var(--display);line-height:1.45;width:1.3em;text-align:center;background:var(--bone);color:var(--bone-ink);border-radius:.22em;padding-top:.06em}
+.rooms{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.room{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;background:var(--ink);border-radius:14px;padding:10px 14px}
+.room .code{--cs:1.45rem}
+.rinfo{display:grid;gap:4px;flex:1;min-width:170px;justify-items:start}
+.pill{font-size:.78rem;font-weight:600;border-radius:99px;padding:.1em .85em;box-shadow:inset 0 0 0 1.5px var(--fern);color:var(--mute)}
+.pill.live{box-shadow:none;background:var(--a);color:var(--bone-ink)}
+.pill.done{box-shadow:none;background:var(--fern);color:var(--bone)}
+.roombar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.roomid{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.roomid h1{font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.15}
+@media (max-width:700px){.start{grid-template-columns:1fr}}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--mute);font-size:.88rem}
+.foot .btn{font-size:.85rem}
+@media (max-width:560px){.names,.times{grid-template-columns:1fr}}
+</style>
+<section class="home" id="home">
+  <div class="hero">
+    <h1>البقاء <b>للأذكى</b></h1>
+    <p class="lede">لعبة أسئلة بين فريقين على شاشة واحدة. أنشئوا رومًا، واختاروا فيه الفريقين والفئات ووسائل المساعدة، ثم ابدأوا اللعب.</p>
+    <ul class="facts"><li><b>2</b> فريقان</li><li><b>6</b> فئات</li><li><b>36</b> سؤالًا</li><li><b>3</b> وسائل مساعدة لكل فريق</li></ul>
+  </div>
+
+  <div class="start">
+    <div class="panel">
+      <header><h2>روم جديد</h2></header>
+      <p class="hint">يُنشأ روم بكود عشوائي من أربع خانات، وتختارون فيه كل شيء قبل أن تبدأ اللعبة.</p>
+      <div><button type="button" class="btn primary big" data-act="create">أنشئوا رومًا</button></div>
+    </div>
+    <div class="panel">
+      <header><h2>دخول روم بالكود</h2></header>
+      <form class="joinrow" id="joinform">
+        <label class="hint" for="joincode">كود الروم</label>
+        <input class="codein" id="joincode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="····">
+        <button type="submit" class="btn">ادخلوا</button>
+      </form>
+      <p class="hint" id="joinmsg" role="status">أدخلوا كود الروم من أي جهاز ليفتح الروم نفسه.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <header><h2>رومات هذا الجهاز</h2></header>
+    <ul class="rooms" id="rooms"><li class="hint">لا رومات على هذا الجهاز بعد.</li></ul>
+  </div>
+
+  <div class="foot">
+    <span>الأسئلة التي لعبتموها لا تتكرر في الألعاب التالية على هذا الجهاز.</span>
+    <button type="button" class="btn ghost" data-act="resetused">ابدأوا سجل الأسئلة من جديد</button>
+    <span id="usedmsg" role="status"></span>
+  </div>
+  <p class="hint">رسومات الفئات من مجموعة Twemoji، برخصة <a href="https://creativecommons.org/licenses/by/4.0/" style="color:inherit">CC-BY 4.0</a>.</p>
+</section>
+
+<section class="setup" id="setup" hidden>
+  <div class="roombar">
+    <div class="roomid">
+      <span class="code" id="roomcode" role="img" aria-label="كود الروم"></span>
+      <div><h1>إعداد الروم</h1><p class="hint">اختياراتكم تُحفظ في هذا الروم إلى أن تبدأ اللعبة.</p></div>
+    </div>
+    <button type="button" class="btn ghost" data-act="home">الصفحة الرئيسية</button>
+  </div>
+
+  <div class="panel">
+    <header><span class="step">1</span><h2>الفريقان</h2></header>
+    <div class="names">
+      <div class="field"><label for="nameA"><span class="dot" style="--c:var(--a)"></span>اسم الفريق الأول</label><input id="nameA" maxlength="24" placeholder="الفريق الأول" autocomplete="off"></div>
+      <div class="field"><label for="nameB"><span class="dot" style="--c:var(--b)"></span>اسم الفريق الثاني</label><input id="nameB" maxlength="24" placeholder="الفريق الثاني" autocomplete="off"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <header><span class="step">2</span><h2>الفئات</h2><span class="hint">ثلاث فئات لكل فريق. اضغطوا الفئة مرة ثانية لإلغائها.</span></header>
+    <p class="hint" id="bankinfo"></p>
+    <div class="pickbar">
+      <div class="picknow" id="picknow"></div>
+      <span class="chips"><button type="button" class="btn primary" data-act="allrandom">جولة عشوائية</button><button type="button" class="btn" data-act="random">أكملوا الباقي عشوائيًا</button><button type="button" class="btn ghost" data-act="clear">امسحوا الاختيار</button></span>
+    </div>
+    <div id="cats" style="display:grid;gap:16px"></div>
+  </div>
+
+  <div class="panel">
+    <header><span class="step">3</span><h2>وسائل المساعدة</h2><span class="hint">ثلاث من خمس لكل فريق، وتُستخدم كل وسيلة مرة واحدة.</span></header>
+    <div id="life" style="display:grid;gap:16px"></div>
+    <ul class="legend" id="legend"></ul>
+  </div>
+
+  <div class="panel">
+    <header><span class="step">4</span><h2>الوقت</h2></header>
+    <div class="times">
+      <div class="field"><label for="qTime">وقت صاحب الدور</label>
+        <select id="qTime"><option value="30">30 ثانية</option><option value="45">45 ثانية</option><option value="60" selected>60 ثانية</option><option value="90">90 ثانية</option></select></div>
+      <div class="field"><label for="stealTime">فرصة الفريق الآخر بعده</label>
+        <select id="stealTime"><option value="0">بلا فرصة</option><option value="10">10 ثوانٍ</option><option value="15">15 ثانية</option><option value="30" selected>30 ثانية</option></select></div>
+    </div>
+  </div>
+
+  <div class="go">
+    <button type="button" class="btn primary big" id="go" data-act="go" disabled>ابدأوا اللعب</button>
+    <span class="hint" id="gomsg" role="status"></span>
+  </div>
+</section>
+
+<style>
+.board{width:100%;max-width:1500px;margin:0 auto;padding:14px 16px 24px;display:grid;grid-template-rows:auto 1fr;gap:14px}
+.score{display:grid;grid-template-columns:1fr minmax(200px,1.1fr) 1fr;gap:12px}
+.team{--c:var(--a);background:var(--moss);border-radius:18px;padding:12px 16px;display:grid;gap:6px;align-content:start;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .2s}
+.team.b{--c:var(--b)}
+.team.on{box-shadow:inset 0 0 0 3px var(--c)}
+.nm{font-weight:800;font-size:1.05rem;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.team .pts{font-family:var(--display);font-size:clamp(2.8rem,6vw,4.8rem);line-height:1;color:var(--c);direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.team.b .row,.team.b .nm{flex-direction:row-reverse}
+.team.b .pts{text-align:left}
+.lf{font-size:.8rem;font-weight:600;line-height:1.5;padding:.2em .75em;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--c);color:var(--c)}
+.lf.used{box-shadow:inset 0 0 0 1.5px var(--fern);color:var(--mute);text-decoration:line-through}
+button.lf:hover,.lf.armed{background:var(--c);color:var(--bone-ink)}
+.adj{font-size:.78rem;padding:.15em .65em;border-radius:8px;box-shadow:inset 0 0 0 1px var(--fern);color:var(--mute);direction:ltr}
+.adj:hover{color:var(--bone)}
+.mid{display:grid;gap:8px;align-content:center;text-align:center;background:var(--moss);border-radius:18px;padding:10px 14px}
+.brand{font-family:var(--display);font-size:1.6rem;line-height:1.1}
+.brand b{font-weight:400;color:var(--a)}
+.turn{font-weight:600}
+.turn b{color:var(--c)}
+.tug{height:12px;border-radius:99px;background:var(--b);overflow:hidden;display:flex}
+.tug i{background:var(--a);transition:width .5s}
+.tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tools .btn{font-size:.8rem;padding:.35em .85em}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-content:start}
+.cat{--c:var(--a);background:var(--moss);border-radius:18px;padding:12px;display:grid;gap:10px;align-content:start;border-top:6px solid var(--c)}
+.cat.b{--c:var(--b)}
+.cat-head{display:grid;justify-items:center;gap:8px}
+.cat-head .art{--s:clamp(46px,5vw,80px)}
+.cat h3{font-size:clamp(.95rem,1.25vw,1.2rem);font-weight:800;text-align:center;min-height:2.7em;display:grid;place-items:center;line-height:1.3}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{font-family:var(--display);font-size:clamp(1.7rem,2.7vw,3rem);line-height:1;padding:.42em 0 .28em;border-radius:12px;background:var(--bone);color:var(--bone-ink);transition:transform .12s,box-shadow .12s}
+.tile:not(.done):hover{transform:translateY(-3px);box-shadow:0 6px 0 rgba(0,0,0,.28)}
+.tile.done{background:transparent;color:var(--fern);box-shadow:inset 0 0 0 2px var(--fern);cursor:default}
+.tile.w0{background:var(--a);color:var(--bone-ink);box-shadow:none;opacity:.6}
+.tile.w1{background:var(--b);color:var(--bone-ink);box-shadow:none;opacity:.6}
+@media (max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.score{grid-template-columns:1fr 1fr}.mid{grid-column:1/-1;order:-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="board" id="board" hidden>
+  <div class="score">
+    <div class="team" id="teamA"></div>
+    <div class="mid">
+      <div class="brand">البقاء <b>للأذكى</b> <span class="code" id="boardcode" role="img" aria-label="كود الروم" style="--cs:.95rem;vertical-align:middle;margin-inline-start:6px"></span></div>
+      <div class="turn" id="turn" role="status"></div>
+      <div class="tug" aria-hidden="true"><i id="tugA" style="width:50%"></i></div>
+      <div class="tools">
+        <button type="button" class="btn ghost" data-act="swap">بدّلوا الدور</button>
+        <button type="button" class="btn ghost" data-act="full">ملء الشاشة</button>
+        <button type="button" class="btn ghost" data-act="endgame">أنهوا اللعبة</button>
+        <button type="button" class="btn ghost" data-act="home">الصفحة الرئيسية</button>
+      </div>
+    </div>
+    <div class="team b" id="teamB"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<style>
+.end{min-height:100%;display:grid;place-items:center;padding:32px 16px;text-align:center}
+.end .wrap{display:grid;gap:18px;justify-items:center}
+.kicker{color:var(--mute);font-weight:600;letter-spacing:.02em}
+.end h2{font-family:var(--display);font-weight:400;font-size:clamp(3.5rem,14vw,9rem);line-height:1.05;color:var(--c);overflow-wrap:anywhere}
+.final{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.final div{--c:var(--a);background:var(--moss);border-radius:16px;padding:12px 24px;min-width:170px;font-weight:600}
+.final div.b{--c:var(--b)}
+.final b{display:block;font-family:var(--display);font-weight:400;font-size:3.2rem;line-height:1;color:var(--c);direction:ltr}
+</style>
+<section class="end" id="end" hidden><div class="wrap" id="endin"></div></section>
+
+</main>
+
+<style>
+.overlay{position:fixed;inset:0;background:rgba(4,16,13,.86);display:grid;place-items:center;padding:16px;z-index:10;overflow:auto}
+.qcard{--c:var(--a);background:var(--bone);color:var(--bone-ink);border-radius:24px;width:min(1040px,100%);padding:clamp(16px,3vw,30px);animation:pop .2s ease-out;border-top:10px solid var(--c)}
+.qcard.b{--c:var(--b)}
+#qin{display:grid;gap:16px}
+@keyframes pop{from{transform:scale(.96);opacity:.5}}
+.qhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.cat-name{font-weight:800;font-size:1.1rem;display:inline-flex;align-items:center;gap:8px}
+.cat-name .art{--s:36px;background:none;padding:0;border-radius:0}
+.turn-tag{font-size:.88rem;font-weight:600;background:var(--c);border-radius:99px;padding:.15em .9em}
+.qhead .pts{margin-inline-start:auto;font-family:var(--display);font-size:2.1rem;line-height:1;background:var(--bone-ink);color:var(--bone);border-radius:10px;padding:.22em .5em .08em}
+.timer{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center}
+.tnum{font-family:var(--display);font-size:2.8rem;line-height:1;min-width:2.3ch;text-align:center;font-variant-numeric:tabular-nums}
+.tbar{height:14px;border-radius:99px;background:rgba(15,33,28,.13);overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:var(--tc);box-shadow:inset 0 0 0 1.5px rgba(15,33,28,.35);border-radius:99px}
+.tlabel{grid-column:1/-1;font-size:.9rem;font-weight:600}
+.flags{display:flex;flex-wrap:wrap;gap:8px}
+.flag-b{font-size:.88rem;font-weight:600;background:var(--bone-ink);color:var(--bone);border-radius:10px;padding:.35em .85em}
+.qbody{display:grid;gap:14px;justify-items:center;padding:clamp(4px,2vw,22px) 0}
+.qtext{font-size:clamp(1.5rem,3.4vw,3rem);font-weight:800;line-height:1.4;text-align:center;text-wrap:balance}
+.qtext.sm{font-size:clamp(1.15rem,2.2vw,1.7rem)}
+.qmedia svg{display:block;width:min(380px,74vw);height:auto;border-radius:6px;box-shadow:0 0 0 1.5px rgba(15,33,28,.3)}
+.letter{font-family:var(--display);font-size:clamp(5rem,14vw,9rem);line-height:1.1}
+.emoji{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-size:clamp(3.4rem,10vw,7rem);line-height:1.3;direction:ltr;text-align:center}
+.slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;list-style:none;padding:0;margin:0}
+.slots li{box-shadow:inset 0 0 0 1.5px rgba(15,33,28,.3);border-radius:99px;padding:.2em 1em;font-weight:600}
+.secret{font-family:var(--display);font-size:clamp(2rem,6vw,4rem);line-height:1.2;border:2px dashed rgba(15,33,28,.35);border-radius:16px;padding:.3em 1em .2em;text-align:center}
+.note{font-size:.9rem;color:#4a5f58;text-align:center;max-width:60ch}
+.answer{background:var(--bone-ink);color:var(--bone);border-radius:16px;padding:14px 18px;text-align:center;display:grid;gap:2px}
+.answer small{color:var(--mute);font-size:.85rem}
+.answer b{font-size:clamp(1.4rem,3vw,2.4rem);font-weight:800;line-height:1.4}
+.askwho{text-align:center;font-weight:800}
+.qbtns,.lifebar,.qfoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.qcard .btn,.dialog .btn{background:rgba(15,33,28,.1);color:var(--bone-ink)}
+.qcard .btn:hover,.dialog .btn:hover{background:rgba(15,33,28,.2)}
+.qcard .btn.primary,.dialog .btn.primary{background:var(--bone-ink);color:var(--bone)}
+.qcard .btn.t0{background:var(--a)}
+.qcard .btn.t1{background:var(--b)}
+.qcard .btn.bad{background:var(--bad)}
+.qcard .btn.big{font-size:1.6rem}
+.lifebar{border-top:1.5px dashed rgba(15,33,28,.22);padding-top:14px}
+.qfoot .btn{font-size:.85rem;background:transparent;text-decoration:underline;font-weight:400}
+.dialog{background:var(--bone);color:var(--bone-ink);border-radius:20px;padding:24px;width:min(460px,100%);display:grid;gap:18px;font-weight:600}
+.dialog .chips{justify-content:flex-end}
+</style>
+<div class="overlay" id="qmodal" hidden>
+  <div class="qcard" id="qcard" role="dialog" aria-modal="true" aria-labelledby="qtext"><div id="qin"></div></div>
+</div>
+<div class="overlay" id="confirm" hidden style="z-index:20">
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="asktext">
+    <p id="asktext"></p>
+    <div class="chips"><button type="button" class="btn" data-act="no">تراجع</button><button type="button" class="btn primary" id="askyes" data-act="yes"></button></div>
+  </div>
+</div>
+
+<script>
+(()=>{'use strict';
+const BANK=[
+{"id":"general","name":"معلومات عامة","group":"معارف عامة","q":[[200,"كم عدد ألوان قوس قزح؟","سبعة ألوان"],[200,"ما أكبر قارات العالم مساحةً؟","آسيا"],[200,"كم عدد أيام السنة الكبيسة؟","366 يومًا"],[200,"ما العملة الرسمية لبريطانيا؟","الجنيه الإسترليني"],[400,"من رسم لوحة الموناليزا؟","ليوناردو دافنشي"],[400,"ما أصغر دولة في العالم مساحةً؟","الفاتيكان"],[400,"ما الدولة الملقبة ببلاد الشمس المشرقة؟","اليابان"],[400,"ما أطول نهر في قارة أفريقيا؟","نهر النيل"],[600,"في أي عام هبط الإنسان على سطح القمر لأول مرة؟","1969"],[600,"ما اللغة الأكثر انتشارًا كلغة أم في العالم؟","الصينية (الماندرين)"],[600,"ما الدولة التي أهدت تمثال الحرية إلى الولايات المتحدة؟","فرنسا"],[600,"كم عدد الدول دائمة العضوية في مجلس الأمن الدولي؟","خمس دول"],[200,"كم عدد قارات العالم؟","سبع قارات"],[200,"ما الحجر الكريم المعروف بلونه الأخضر؟","الزمرد"],[400,"ما الشكل الهندسي لخلايا قرص العسل؟","سداسي"],[400,"ما المدينة الأمريكية الملقبة بالتفاحة الكبيرة؟","نيويورك"],[600,"ما أقدم جامعة قائمة في العالم بحسب موسوعة غينيس؟","جامعة القرويين في المغرب"],[600,"كم وترًا في آلة الكمان؟","أربعة أوتار"]]},
+{"id":"geo","name":"جغرافيا","group":"معارف عامة","q":[[200,"ما أكبر محيطات العالم؟","المحيط الهادئ"],[200,"في أي قارة تقع مصر؟","أفريقيا"],[200,"ما أكبر صحراء حارة في العالم؟","الصحراء الكبرى"],[200,"ما أعلى قمة جبلية في العالم؟","قمة إيفرست"],[400,"ما أكبر دولة في العالم مساحةً؟","روسيا"],[400,"ما البحر الذي يفصل بين السعودية ومصر؟","البحر الأحمر"],[400,"ما المضيق الذي يفصل بين أوروبا وأفريقيا؟","مضيق جبل طارق"],[400,"ما أكبر جزيرة في العالم؟","غرينلاند"],[600,"ما أعمق بحيرة في العالم؟","بحيرة بايكال في روسيا"],[600,"في أي دولة تقع شلالات أنجل، أعلى شلالات العالم؟","فنزويلا"],[600,"ما أخفض نقطة على سطح اليابسة؟","شاطئ البحر الميت"],[600,"ما أطول نهر في أوروبا؟","نهر الفولغا"],[200,"في أي قارة تقع البرازيل؟","أمريكا الجنوبية"],[200,"ما القارة المتجمدة في أقصى جنوب الأرض؟","القارة القطبية الجنوبية"],[400,"ما أكبر دولة عربية مساحةً؟","الجزائر"],[400,"ما القناة المصرية التي تختصر طريق السفن بين أوروبا وآسيا؟","قناة السويس"],[600,"ما أصغر قارات العالم مساحةً؟","أستراليا (أوقيانوسيا)"],[600,"في أي دولة يقع جبل كليمنجارو، أعلى قمم أفريقيا؟","تنزانيا"]]},
+{"id":"capitals","name":"عواصم","group":"معارف عامة","q":[[200,"ما عاصمة فرنسا؟","باريس"],[200,"ما عاصمة اليابان؟","طوكيو"],[200,"ما عاصمة بريطانيا؟","لندن"],[200,"ما عاصمة إيطاليا؟","روما"],[400,"ما عاصمة تركيا؟","أنقرة"],[400,"ما عاصمة أستراليا؟","كانبرا"],[400,"ما عاصمة كندا؟","أوتاوا"],[400,"ما عاصمة المغرب؟","الرباط"],[600,"ما عاصمة نيوزيلندا؟","ويلينغتون"],[600,"ما عاصمة البرازيل؟","برازيليا"],[600,"ما عاصمة نيجيريا؟","أبوجا"],[600,"ما عاصمة سويسرا؟","برن"],[200,"ما عاصمة إسبانيا؟","مدريد"],[200,"ما عاصمة ألمانيا؟","برلين"],[400,"ما عاصمة الهند؟","نيودلهي"],[400,"ما عاصمة الأرجنتين؟","بوينس آيرس"],[600,"ما عاصمة باكستان؟","إسلام آباد"],[600,"ما عاصمة فيتنام؟","هانوي"]]},
+{"id":"history","name":"تاريخ","group":"معارف عامة","q":[[200,"من أول رئيس للولايات المتحدة الأمريكية؟","جورج واشنطن"],[200,"في أي دولة تقع أهرامات الجيزة؟","مصر"],[200,"ما اسم السفينة الشهيرة التي غرقت في رحلتها الأولى عام 1912؟","تايتانيك"],[200,"من البحّار الذي وصل إلى أمريكا عام 1492؟","كريستوفر كولومبوس"],[400,"في أي عام انتهت الحرب العالمية الثانية؟","1945"],[400,"من القائد الذي فتح الأندلس؟","طارق بن زياد"],[400,"ما المدينة التي كانت عاصمة الدولة العباسية؟","بغداد"],[400,"في أي عام سقط جدار برلين؟","1989"],[600,"في أي عام فُتحت القسطنطينية على يد محمد الفاتح؟","1453"],[600,"ما المعركة التي هُزم فيها نابليون نهائيًا عام 1815؟","معركة واترلو"],[600,"من البحّار الذي قاد أول حملة أبحرت حول العالم؟","فرديناند ماجلان"],[600,"في أي عام بدأت الحرب العالمية الأولى؟","1914"],[200,"من أي مدينة إيطالية حكم القياصرة إمبراطوريتهم القديمة؟","روما"],[200,"ما أطول سور بناه الإنسان في التاريخ؟","سور الصين العظيم"],[400,"من القائد الذي انتصر في معركة حطين واستعاد القدس؟","صلاح الدين الأيوبي"],[400,"ما المدينة التي كانت عاصمة الدولة الأموية؟","دمشق"],[600,"في أي عام سقطت غرناطة، آخر ممالك المسلمين في الأندلس؟","1492"],[600,"من مؤسس الدولة الأموية؟","معاوية بن أبي سفيان"]]},
+{"id":"arabic","name":"لغة عربية","group":"معارف عامة","q":[[200,"كم عدد حروف اللغة العربية؟","28 حرفًا"],[200,"ما جمع كلمة «كتاب»؟","كُتُب"],[200,"ما ضد كلمة «الكرم»؟","البخل"],[200,"بماذا تُلقّب اللغة العربية؟","لغة الضاد"],[400,"ما اسم صغير الأسد؟","الشبل"],[400,"ما مؤنث كلمة «أسد»؟","لبؤة"],[400,"من الشاعر الملقب بأمير الشعراء؟","أحمد شوقي"],[400,"ما اسم صوت الحصان؟","الصهيل"],[600,"ما جمع كلمة «امرأة»؟","نساء"],[600,"من مؤلف كتاب «البخلاء»؟","الجاحظ"],[600,"من واضع علم العَروض؟","الخليل بن أحمد الفراهيدي"],[600,"كم عدد بحور الشعر العربي؟","16 بحرًا"],[200,"ما مفرد كلمة «أشجار»؟","شجرة"],[200,"ما مرادف كلمة «السرور»؟","الفرح"],[400,"ما اسم صوت الأسد؟","الزئير"],[400,"ما جمع كلمة «جزيرة»؟","جُزُر"],[600,"من الشاعر الجاهلي صاحب المعلقة الملقب بالملك الضِّلّيل؟","امرؤ القيس"],[600,"ما اسم صوت الضفدع؟","النقيق"]]},
+{"id":"islamic","name":"ثقافة إسلامية","group":"معارف عامة","q":[[200,"كم عدد أركان الإسلام؟","خمسة أركان"],[200,"ما أول سورة في المصحف؟","الفاتحة"],[200,"في أي شهر يصوم المسلمون؟","شهر رمضان"],[200,"كم عدد الصلوات المفروضة في اليوم والليلة؟","خمس صلوات"],[400,"ما أطول سورة في القرآن الكريم؟","سورة البقرة"],[400,"كم عدد سور القرآن الكريم؟","114 سورة"],[400,"من أول الخلفاء الراشدين؟","أبو بكر الصديق"],[400,"ما أقصر سورة في القرآن الكريم؟","سورة الكوثر"],[600,"ما السورة التي تعدل ثلث القرآن؟","سورة الإخلاص"],[600,"من الصحابي الملقب بسيف الله المسلول؟","خالد بن الوليد"],[600,"ما السورة التي لا تبدأ بالبسملة؟","سورة التوبة"],[600,"في أي سنة هجرية وقعت غزوة بدر؟","السنة الثانية للهجرة"],[200,"إلى أين يتجه المسلمون في صلاتهم؟","إلى الكعبة المشرفة"],[200,"كم ركعة في صلاة الفجر المفروضة؟","ركعتان"],[400,"من ثاني الخلفاء الراشدين؟","عمر بن الخطاب"],[400,"كم عدد أجزاء القرآن الكريم؟","30 جزءًا"],[600,"ما أطول آية في القرآن الكريم؟","آية الدَّين في سورة البقرة"],[600,"من الصحابي الملقب بأمين هذه الأمة؟","أبو عبيدة بن الجراح"]]},
+{"id":"saudi","name":"السعودية","group":"معارف عامة","q":[[200,"ما عاصمة المملكة العربية السعودية؟","الرياض"],[200,"ما العملة الرسمية للسعودية؟","الريال"],[200,"في أي مدينة يقع المسجد الحرام؟","مكة المكرمة"],[200,"ما اللون الأساسي في العلم السعودي؟","الأخضر"],[400,"متى يوافق اليوم الوطني السعودي؟","23 سبتمبر"],[400,"من مؤسس المملكة العربية السعودية؟","الملك عبدالعزيز بن عبدالرحمن آل سعود"],[400,"ما أكبر مناطق المملكة مساحةً؟","المنطقة الشرقية"],[400,"ما المدينة الملقبة بعروس البحر الأحمر؟","جدة"],[600,"في أي عام ميلادي أُعلن توحيد المملكة باسمها الحالي؟","1932"],[600,"متى يوافق يوم التأسيس؟","22 فبراير"],[600,"ما اسم أكبر حقل نفط في العالم ويقع في السعودية؟","حقل الغوار"],[600,"في أي عام أُطلقت رؤية السعودية 2030؟","2016"],[200,"في أي مدينة يقع المسجد النبوي؟","المدينة المنورة"],[200,"ما اسم شركة النفط الوطنية السعودية العملاقة؟","أرامكو السعودية"],[400,"ما أكبر صحراء رملية في المملكة؟","الربع الخالي"],[400,"ما المدينة الملقبة بعروس المصايف؟","الطائف"],[600,"ما أول موقع سعودي سُجّل في قائمة التراث العالمي لليونسكو؟","الحِجر (مدائن صالح)"],[600,"كم عدد المناطق الإدارية في المملكة؟","13 منطقة"]]},
+{"id":"proverbs","name":"أكمل المثل","group":"معارف عامة","q":[[200,"أكمل: «الصديق وقت ...»","الضيق"],[200,"أكمل: «العقل السليم في ...»","الجسم السليم"],[200,"أكمل: «الوقت كالسيف، إن لم تقطعه ...»","قطعك"],[200,"أكمل: «من جدّ ...»","وجد"],[400,"أكمل: «رُبّ أخٍ لك لم ...»","تلده أمك"],[400,"أكمل: «إن غدًا لناظره ...»","قريب"],[400,"أكمل: «عصفور في اليد خير من ...»","عشرة على الشجرة"],[400,"أكمل: «لكل جواد ...»","كبوة"],[600,"أكمل: «على قدر أهل العزم ...»","تأتي العزائم"],[600,"أكمل: «ما كل ما يتمنى المرء ...»","يدركه"],[600,"أكمل: «السيف أصدق أنباءً من ...»","الكتب"],[600,"أكمل: «اتقِ شر من ...»","أحسنت إليه"],[200,"أكمل: «لا تؤجل عمل اليوم ...»","إلى الغد"],[200,"أكمل: «القناعة كنز ...»","لا يفنى"],[400,"أكمل: «إذا كان الكلام من فضة ...»","فالسكوت من ذهب"],[400,"أكمل: «الجار قبل ...»","الدار"],[600,"أكمل: «مصائب قوم عند قوم ...»","فوائد"],[600,"أكمل: «وخير جليس في الزمان ...»","كتاب"]]},
+{"id":"who","name":"من هو؟","group":"معارف عامة","q":[[200,"من المخترع الأمريكي الذي قدّم أول مصباح كهربائي عملي للبيوت؟","توماس إديسون"],[200,"من مؤسس شركة أبل الأشهر؟","ستيف جوبز"],[200,"من صاحب أول براءة اختراع للهاتف، عام 1876؟","ألكسندر غراهام بيل"],[200,"من مؤلف مسرحية «روميو وجولييت»؟","وليم شكسبير"],[400,"من الرحّالة المسلم صاحب كتاب «تحفة النظّار»؟","ابن بطوطة"],[400,"من الطبيب المسلم صاحب كتاب «القانون في الطب»؟","ابن سينا"],[400,"من العالِمة التي اكتشفت الراديوم ونالت جائزة نوبل مرتين؟","ماري كوري"],[400,"من الأخوان اللذان صنعا أول طائرة ناجحة؟","الأخوان رايت"],[600,"من العالم المسلم مؤسس علم الجبر؟","الخوارزمي"],[600,"من مخترع المطبعة ذات الحروف المتحركة في أوروبا؟","يوهان غوتنبرغ"],[600,"من مكتشف البنسلين؟","ألكسندر فليمنغ"],[600,"من العالم المسلم صاحب كتاب «المناظر» ورائد علم البصريات؟","ابن الهيثم"],[200,"من رجل الأعمال مؤسس شركة «سبيس إكس»؟","إيلون ماسك"],[200,"من العالم الذي ارتبط اسمه بقصة سقوط التفاحة؟","إسحاق نيوتن"],[400,"من الرسام الهولندي صاحب لوحة «ليلة النجوم»؟","فنسنت فان غوخ"],[400,"من الزعيم الهندي الذي قاد المقاومة السلمية ضد الاستعمار البريطاني؟","المهاتما غاندي"],[600,"من الطبيب الأندلسي الملقب بأبي الجراحة؟","أبو القاسم الزهراوي"],[600,"من العالم الروسي واضع الجدول الدوري للعناصر؟","دميتري مندليف"]]},
+{"id":"science","name":"علوم","group":"علوم وطبيعة","q":[[200,"ما الغاز الذي يحتاجه الإنسان للتنفس؟","الأكسجين"],[200,"ما الصيغة الكيميائية للماء؟","H₂O"],[200,"عند أي درجة مئوية يتجمد الماء؟","صفر"],[200,"ما المصدر الرئيسي للطاقة على كوكب الأرض؟","الشمس"],[400,"ما المعدن السائل في درجة حرارة الغرفة؟","الزئبق"],[400,"ما الغاز الذي تمتصه النباتات لصنع غذائها؟","ثاني أكسيد الكربون"],[400,"من العالم صاحب النظرية النسبية؟","ألبرت أينشتاين"],[400,"ما أقسى مادة طبيعية معروفة؟","الألماس"],[600,"ما الرمز الكيميائي للذهب؟","Au"],[600,"كم تبلغ سرعة الضوء التقريبية في الفراغ؟","300 ألف كيلومتر في الثانية"],[600,"ما الغاز الأعلى نسبةً في الغلاف الجوي للأرض؟","النيتروجين"],[600,"ما وحدة قياس القوة في النظام الدولي؟","نيوتن"],[200,"ما حالات الماء الثلاث؟","صلبة وسائلة وغازية"],[200,"ما الجهاز الذي نرى به الكائنات الدقيقة؟","المجهر"],[400,"عند أي درجة مئوية يغلي الماء عند سطح البحر؟","100 درجة"],[400,"ما العملية التي تصنع بها النباتات غذاءها؟","البناء الضوئي"],[600,"ما الرمز الكيميائي للحديد؟","Fe"],[600,"ما الجسيم سالب الشحنة في الذرة؟","الإلكترون"]]},
+{"id":"body","name":"جسم الإنسان","group":"علوم وطبيعة","q":[[200,"كم عدد حواس الإنسان الأساسية؟","خمس حواس"],[200,"ما العضو الذي يضخ الدم في الجسم؟","القلب"],[200,"ما العضو المسؤول عن التنفس؟","الرئتان"],[200,"كم كلية في جسم الإنسان؟","كليتان"],[400,"كم عدد عظام جسم الإنسان البالغ؟","206 عظام"],[400,"ما أكبر عضو في جسم الإنسان؟","الجلد"],[400,"كم عدد الأسنان الدائمة لدى البالغ؟","32 سنًّا"],[400,"ما أطول عظمة في جسم الإنسان؟","عظمة الفخذ"],[600,"ما أصغر عظمة في جسم الإنسان؟","عظمة الرِّكاب في الأذن"],[600,"ما أصلب مادة في جسم الإنسان؟","مينا الأسنان"],[600,"ما فصيلة الدم المعروفة بالمعطي العام؟","O سالب"],[600,"ما العضو الذي يفرز هرمون الإنسولين؟","البنكرياس"],[200,"ما العضو المسؤول عن التفكير؟","الدماغ"],[200,"بأي عضو نتذوق الطعام؟","اللسان"],[400,"كم حجرة في قلب الإنسان؟","أربع حجرات"],[400,"ما أكبر عضو داخلي في جسم الإنسان؟","الكبد"],[600,"ما أكبر شريان في جسم الإنسان؟","الشريان الأبهر (الأورطي)"],[600,"كم فقرة في العمود الفقري للإنسان؟","33 فقرة، منها 9 ملتحمة في العجز والعصعص"]]},
+{"id":"space","name":"الفضاء","group":"علوم وطبيعة","q":[[200,"ما أقرب نجم إلى الأرض؟","الشمس"],[200,"ما الكوكب الملقب بالكوكب الأحمر؟","المريخ"],[200,"كم عدد كواكب المجموعة الشمسية؟","ثمانية كواكب"],[200,"ما الكوكب المشهور بحلقاته؟","زحل"],[400,"ما أكبر كواكب المجموعة الشمسية؟","المشتري"],[400,"ما أقرب الكواكب إلى الشمس؟","عطارد"],[400,"من أول إنسان مشى على سطح القمر؟","نيل أرمسترونغ"],[400,"ما اسم المجرة التي تنتمي إليها مجموعتنا الشمسية؟","درب التبانة"],[600,"من أول إنسان سافر إلى الفضاء؟","يوري غاغارين"],[600,"ما أشد كواكب المجموعة الشمسية حرارة؟","الزهرة"],[600,"من أول رائد فضاء عربي؟","الأمير سلطان بن سلمان"],[600,"كم يستغرق ضوء الشمس تقريبًا ليصل إلى الأرض؟","نحو 8 دقائق"],[200,"ما الكوكب الثالث بعدًا عن الشمس؟","الأرض"],[200,"ما الجرم الذي يدور حول كوكبنا ويضيء ليله؟","القمر"],[400,"ما اسم وكالة الفضاء الأمريكية؟","ناسا"],[400,"ما أبعد كواكب المجموعة الشمسية عن الشمس؟","نبتون"],[600,"ما اسم أول قمر صناعي أُطلق إلى الفضاء؟","سبوتنيك 1"],[600,"ما اسم التلسكوب الفضائي الذي أُطلق عام 1990؟","هابل"]]},
+{"id":"animals","name":"عالم الحيوان","group":"علوم وطبيعة","q":[[200,"ما أسرع حيوان بري؟","الفهد الصياد"],[200,"ما أطول حيوان في العالم؟","الزرافة"],[200,"ما الحيوان الملقب بسفينة الصحراء؟","الجمل"],[200,"ما أكبر حيوان في العالم؟","الحوت الأزرق"],[400,"كم عدد أرجل العنكبوت؟","ثماني أرجل"],[400,"ما أكبر طائر في العالم، وهو لا يطير؟","النعامة"],[400,"ما الحيوان الثديي الوحيد القادر على الطيران؟","الخفاش"],[400,"كم قلبًا للأخطبوط؟","ثلاثة قلوب"],[600,"ما أسرع طائر في العالم عند الانقضاض؟","صقر الشاهين"],[600,"ما الحيوان الذي تشبه بصمات أصابعه بصمات الإنسان؟","الكوالا"],[600,"اذكر حيوانًا ثدييًا يبيض.","خُلد الماء (أو آكل النمل الشوكي)"],[600,"كم حجرة في معدة البقرة؟","أربع حجرات"],[200,"ما الحيوان الملقب بملك الغابة؟","الأسد"],[200,"ما الحيوان الذي يحمل صغيره في جيب على بطنه؟","الكنغر"],[400,"ما أكبر حيوان بري؟","الفيل الأفريقي"],[400,"ما الطائر الذي يستطيع الطيران إلى الخلف؟","الطائر الطنّان"],[600,"ما الثديي الوحيد المغطى بالحراشف؟","آكل النمل الحرشفي (البنغول)"],[600,"ما لون دم الأخطبوط؟","أزرق"]]},
+{"id":"tech","name":"تقنية","group":"علوم وطبيعة","q":[[200,"ما الشركة المصنعة لهاتف آيفون؟","أبل"],[200,"ما أشهر محرك بحث في العالم؟","غوغل"],[200,"ما الاسم القديم لمنصة «إكس»؟","تويتر"],[200,"ما نظام تشغيل الحواسيب الذي تطوره مايكروسوفت؟","ويندوز"],[400,"من شارك بول ألن في تأسيس مايكروسوفت؟","بيل غيتس"],[400,"ماذا يعني الاختصار AI؟","الذكاء الاصطناعي"],[400,"ما الشركة المالكة لتطبيقي إنستغرام وواتساب؟","ميتا"],[400,"ما نظام تشغيل الهواتف الذي تطوره غوغل؟","أندرويد"],[600,"ماذا يعني الاختصار CPU؟","وحدة المعالجة المركزية"],[600,"في أي عام طُرح أول هاتف آيفون؟","2007"],[600,"من مؤسس شركة أمازون؟","جيف بيزوس"],[600,"كم بتًّا في البايت الواحد؟","8 بتات"],[200,"ما أشهر موقع لمشاهدة مقاطع الفيديو؟","يوتيوب"],[200,"ما القطعة التي نحرّك بها المؤشر على شاشة الحاسوب؟","الفأرة (الماوس)"],[400,"ما الشركة المصنعة لهواتف غالاكسي؟","سامسونغ"],[400,"ما اسم المساعد الصوتي في أجهزة آيفون؟","سيري"],[600,"ماذا يعني الاختصار WWW؟","الشبكة العنكبوتية العالمية"],[600,"من العالم البريطاني الذي اخترع الويب عام 1989؟","تيم بيرنرز-لي"]]},
+{"id":"math","name":"حساب وألغاز","group":"علوم وطبيعة","q":[[200,"كم يساوي 9 × 9؟","81"],[200,"كم ضلعًا للمثلث؟","ثلاثة أضلاع"],[200,"كم دقيقة في ساعتين؟","120 دقيقة"],[200,"ما نصف العدد 150؟","75"],[400,"كم يساوي 15 × 15؟","225"],[400,"ما العدد الذي إذا ضُرب في نفسه كان الناتج 144؟","12"],[400,"كم مجموع زوايا المثلث؟","180 درجة"],[400,"لغز: شيء كلما أخذت منه كبر. ما هو؟","الحفرة"],[600,"كم يساوي 25% من 480؟","120"],[600,"ما العدد التالي: 1، 1، 2، 3، 5، 8، ...؟","13"],[600,"كم ثانية في الساعة الواحدة؟","3600 ثانية"],[600,"كم يساوي 17 × 6 − 12؟","90"],[200,"كم يساوي 7 × 8؟","56"],[200,"كم ضلعًا للمربع؟","أربعة أضلاع"],[400,"كم يساوي 1000 ÷ 8؟","125"],[400,"لغز: له أسنان ولا يعض. ما هو؟","المشط"],[600,"ما الجذر التربيعي للعدد 196؟","14"],[600,"ثمن 3 أقلام 12 ريالًا، فكم ثمن 7 أقلام؟","28 ريالًا"]]},
+{"id":"football","name":"كرة القدم","group":"رياضة وترفيه","q":[[200,"كم لاعبًا لكل فريق داخل ملعب كرة القدم؟","11 لاعبًا"],[200,"كم دقيقة مدة المباراة الأصلية؟","90 دقيقة"],[200,"كل كم سنة تقام بطولة كأس العالم؟","كل أربع سنوات"],[200,"ما لون البطاقة التي تعني الطرد؟","الحمراء"],[400,"من فاز بكأس العالم 2022؟","الأرجنتين"],[400,"في أي دولة أقيم كأس العالم 2022؟","قطر"],[400,"ما النادي الأكثر تتويجًا بدوري أبطال أوروبا؟","ريال مدريد"],[400,"أي منتخب عربي فاز على الأرجنتين في مونديال 2022؟","السعودية"],[600,"أي منتخب فاز بأول كأس عالم عام 1930؟","الأوروغواي"],[600,"أي منتخب عربي بلغ نصف نهائي كأس العالم 2022؟","المغرب"],[600,"من سجّل هدف «يد الله» الشهير في مونديال 1986؟","دييغو مارادونا"],[600,"من اللاعب الأكثر فوزًا بالكرة الذهبية؟","ليونيل ميسي"],[200,"ما اختصار تقنية الحكم المساعد بالفيديو؟","VAR (الفار)"],[200,"بأي جزء من الجسم يُمنع اللاعب من لمس الكرة، ما عدا الحارس؟","اليد"],[400,"كم مترًا تبعد نقطة الجزاء عن خط المرمى؟","11 مترًا"],[400,"أي منتخب فاز بكأس العالم 2018 في روسيا؟","فرنسا"],[600,"أي منتخب فاز بكأس العالم 2010 في جنوب أفريقيا؟","إسبانيا"],[600,"من اللاعب الوحيد الذي فاز بكأس العالم ثلاث مرات؟","بيليه"]]},
+{"id":"sports","name":"رياضات متنوعة","group":"رياضة وترفيه","q":[[200,"كم لاعبًا لكل فريق داخل ملعب كرة السلة؟","خمسة لاعبين"],[200,"في أي رياضة يُستخدم المضرب والريشة؟","الريشة الطائرة"],[200,"كم حلقة في شعار الألعاب الأولمبية؟","خمس حلقات"],[200,"في أي رياضة اشتهر محمد علي كلاي؟","الملاكمة"],[400,"كم لاعبًا لكل فريق داخل ملعب الكرة الطائرة؟","ستة لاعبين"],[400,"ما أقدم بطولات التنس الكبرى وتقام على العشب؟","ويمبلدون"],[400,"كم كيلومترًا طول سباق الماراثون تقريبًا؟","42 كيلومترًا"],[400,"في أي دولة نشأت رياضة الجودو؟","اليابان"],[600,"في أي مدينة أقيمت أول ألعاب أولمبية حديثة عام 1896؟","أثينا"],[600,"من صاحب الرقم القياسي العالمي في سباق 100 متر؟","يوسين بولت (9.58 ثانية)"],[600,"كم لاعبًا لكل فريق داخل ملعب كرة اليد؟","سبعة لاعبين"],[600,"كم مرة فاز مايكل شوماخر ببطولة العالم للفورمولا 1؟","سبع مرات"],[200,"في أي لعبة يُقال «كش ملك»؟","الشطرنج"],[200,"ما الرياضة التي تُلعب بمضرب وكرة صفراء فوق شبكة؟","التنس"],[400,"كم لاعبًا لكل فريق في ملعب البيسبول؟","تسعة لاعبين"],[400,"في أي رياضة اشتهر مايكل جوردن؟","كرة السلة"],[600,"كم دقيقة مدة الربع الواحد في دوري NBA؟","12 دقيقة"],[600,"من السبّاح الأكثر تتويجًا بالميداليات الأولمبية؟","مايكل فيلبس"]]},
+{"id":"cars","name":"سيارات","group":"رياضة وترفيه","q":[[200,"من أي بلد شركة تويوتا؟","اليابان"],[200,"ما الشركة التي شعارها حصان جامح على خلفية صفراء؟","فيراري"],[200,"من أي بلد شركة مرسيدس-بنز؟","ألمانيا"],[200,"ما الشركة التي شعارها أربع حلقات متشابكة؟","أودي"],[400,"ما الشركة المصنعة لسيارة موستانغ؟","فورد"],[400,"ما الشركة المصنعة لسيارة لاند كروزر؟","تويوتا"],[400,"من أي بلد شركة هيونداي؟","كوريا الجنوبية"],[400,"ما الشركة المصنعة لسيارة باترول؟","نيسان"],[600,"ما العلامة الفاخرة التابعة لشركة نيسان؟","إنفينيتي"],[600,"ما البلد الأصلي لشركة فولفو؟","السويد"],[600,"ما الشركة الإيطالية التي شعارها ثور؟","لامبورغيني"],[600,"ما الشركة المصنعة للسيارة الرياضية 911؟","بورشه"],[200,"من أي بلد شركة فورد؟","الولايات المتحدة"],[200,"ما الشركة المصنعة لسيارة أكورد؟","هوندا"],[400,"ما الشركة التي شعارها نجمة ثلاثية داخل دائرة؟","مرسيدس-بنز"],[400,"ما أشهر شركة أمريكية للسيارات الكهربائية؟","تسلا"],[600,"ما العلامة الفاخرة التابعة لشركة تويوتا؟","لكزس"],[600,"ما الشركة المصنعة للسيارة الخارقة «فيرون»؟","بوغاتي"]]},
+{"id":"food","name":"أكلات","group":"رياضة وترفيه","q":[[200,"أي بلد اشتهر بالبيتزا والمعكرونة؟","إيطاليا"],[200,"من أي حبوب يُصنع الخبز غالبًا؟","القمح"],[200,"من أي فاكهة يُصنع الزبيب؟","العنب"],[200,"أي بلد اشتهر بالسوشي؟","اليابان"],[400,"ما الطبق السعودي الأشهر المكوّن من الأرز واللحم؟","الكبسة"],[400,"ما أغلى التوابل في العالم؟","الزعفران"],[400,"من أي نبات تُصنع الشوكولاتة؟","الكاكاو"],[400,"ما الطبق المصري المكوّن من الأرز والمعكرونة والعدس؟","الكشري"],[600,"ما المكوّن الأساسي في صلصة الغواكامولي؟","الأفوكادو"],[600,"من أي بلد طبق البايلا؟","إسبانيا"],[600,"في أي بلد نشأ الكرواسون قبل أن يشتهر في فرنسا؟","النمسا"],[600,"من أي نبات يُصنع معجون الميسو الياباني؟","فول الصويا"],[200,"أي حشرة تصنع العسل؟","النحلة"],[200,"ما المشروب الساخن الذي يُحضَّر من حبوب البن؟","القهوة"],[400,"من أي بلد طبق المنسف؟","الأردن"],[400,"ما الجبن الأبيض المطاطي الذي يذوب فوق البيتزا؟","الموزاريلا"],[600,"من أي بلد حساء «توم يام» الحار؟","تايلاند"],[600,"ما التابل الذي يعطي الكاري لونه الأصفر؟","الكركم"]]},
+{"id":"movies","name":"أفلام عالمية","group":"رياضة وترفيه","q":[[200,"ما اسم الشبل بطل فيلم «الأسد الملك»؟","سيمبا"],[200,"في أي فيلم يظهر «وودي» و«باز يطير»؟","حكاية لعبة"],[200,"من البطل الخارق الذي يتسلق الجدران وينسج الخيوط؟","الرجل العنكبوت"],[200,"من الساحر الصغير صاحب الندبة على جبينه؟","هاري بوتر"],[400,"من مخرج فيلم «تايتانيك»؟","جيمس كاميرون"],[400,"ما اسم المملكة في فيلم «ملكة الثلج»؟","أرنديل"],[400,"في أي سلسلة أفلام يظهر «دارث فيدر»؟","حرب النجوم"],[400,"ما الاسم الحقيقي للرجل الحديدي؟","توني ستارك"],[600,"ما الفيلم الكوري الفائز بأوسكار أفضل فيلم عام 2020؟","طفيلي (Parasite)"],[600,"من مخرج فيلم Inception؟","كريستوفر نولان"],[600,"من مؤلف رواية «سيد الخواتم»؟","ج. ر. ر. تولكين"],[600,"ما أول فيلم رسوم متحركة رُشّح لأوسكار أفضل فيلم؟","الجميلة والوحش"],[200,"في أي سلسلة أفلام يظهر القبطان «جاك سبارو»؟","قراصنة الكاريبي"],[200,"ما الكائنات المنقرضة التي تعود للحياة في «الحديقة الجوراسية»؟","الديناصورات"],[400,"من الممثل الذي أدى دور «جاك» في فيلم «تايتانيك»؟","ليوناردو دي كابريو"],[400,"ما اسم العميل السري البريطاني صاحب الرقم 007؟","جيمس بوند"],[600,"من مخرج «الفك المفترس» و«الحديقة الجوراسية»؟","ستيفن سبيلبرغ"],[600,"في أي فيلم يختار البطل بين حبة حمراء وحبة زرقاء؟","ماتريكس"]]},
+{"id":"games","name":"ألعاب الفيديو","group":"رياضة وترفيه","q":[[200,"ما اسم السبّاك بطل ألعاب نينتندو؟","ماريو"],[200,"في أي لعبة تبني عالمك من المكعبات؟","ماينكرافت"],[200,"ما الشركة المصنعة لجهاز بلايستيشن؟","سوني"],[200,"ما الشركة المصنعة لجهاز إكس بوكس؟","مايكروسوفت"],[400,"ما الاسم القديم لسلسلة EA Sports FC؟","فيفا"],[400,"ما اسم بطل سلسلة «أسطورة زيلدا»؟","لينك"],[400,"في أي لعبة يهبط مئة لاعب على جزيرة ويبنون للدفاع؟","فورتنايت"],[400,"ما اسم القنفذ الأزرق السريع من شركة سيغا؟","سونيك"],[600,"في أي عام صدر أول جهاز بلايستيشن في اليابان؟","1994"],[600,"ما الشركة المطوّرة لسلسلة GTA؟","روكستار"],[600,"ما اسم بطل سلسلة God of War؟","كريتوس"],[600,"من المصمم الياباني مبتكر «دونكي كونغ» و«أسطورة زيلدا»؟","شيغيرو مياموتو"],[200,"في أي لعبة تأكل كرة صفراء النقاط وتهرب من الأشباح؟","باك مان"],[200,"في أي لعبة كلاسيكية ترتّب قطعًا ساقطة لتكوّن صفوفًا؟","تتريس"],[400,"ما اسم الشقيق صاحب القبعة الخضراء لأشهر سبّاك في الألعاب؟","لويجي"],[400,"في أي لعبة تبحث عن «المحتال» بين طاقم مركبة فضائية؟","Among Us"],[600,"ما الشركة اليابانية المطوّرة لسلسلة «فاينل فانتسي»؟","سكوير إنكس"],[600,"ما اسم بطل سلسلة «ميتال غير سوليد»؟","سوليد سنيك"]]},
+{"id":"flags","name":"أعلام الدول","group":"رياضة وترفيه","type":"flag","q":[[200,"jp","اليابان"],[200,"fr","فرنسا"],[200,"de","ألمانيا"],[200,"it","إيطاليا"],[400,"se","السويد"],[400,"ch","سويسرا"],[400,"ua","أوكرانيا"],[400,"nl","هولندا (وعلم لوكسمبورغ يشبهه بأزرق أفتح)"],[600,"be","بلجيكا"],[600,"ie","أيرلندا"],[600,"th","تايلاند"],[600,"co","كولومبيا"],[200,"ae","الإمارات"],[200,"ps","فلسطين"],[400,"ru","روسيا"],[400,"dk","الدنمارك"],[600,"hu","المجر"],[600,"ng","نيجيريا"]]},
+{"id":"anime","name":"أنمي","group":"ثقافة شعبية","q":[[200,"ما اسم بطل «ون بيس» صاحب قبعة القش؟","مونكي دي لوفي"],[200,"ما المنصب الذي يحلم به ناروتو في قريته؟","الهوكاجي"],[200,"في أي أنمي يجمع «آش» المخلوقات برفقة «بيكاتشو»؟","بوكيمون"],[200,"ما اسم بطل «دراغون بول» صاحب الشعر الشائك؟","سون غوكو"],[200,"في أي أنمي يتحول المتحري «شينتشي كودو» إلى طفل؟","المحقق كونان"],[200,"في أي بلد نشأت صناعة الأنمي؟","اليابان"],[400,"ما اسم الدفتر الذي يموت كل من يُكتب اسمه فيه؟","مذكرة الموت (Death Note)"],[400,"ما اللقب الذي يسعى إليه بطل «ون بيس»؟","ملك القراصنة"],[400,"في أي أنمي يحتمي البشر من العمالقة خلف أسوار عالية؟","هجوم العمالقة"],[400,"ما اسم الوحش ذي الذيول التسعة المختوم داخل ناروتو؟","كوراما"],[400,"ما اسم بطل «قاتل الشياطين» الذي يحمل أخته في صندوق؟","تانجيرو كامادو"],[400,"ما اسم التحول ذي الشعر الذهبي في «دراغون بول»؟","سوبر سايان"],[600,"من مؤلف مانغا «ون بيس»؟","إيتشيرو أودا"],[600,"ما الاستوديو الذي شارك هاياو ميازاكي في تأسيسه؟","استوديو جيبلي"],[600,"ما فيلم ميازاكي الفائز بأوسكار أفضل فيلم رسوم متحركة عام 2003؟","المخطوفة (Spirited Away)"],[600,"ما اسم أخي «إدوارد إلريك» في «الخيميائي المعدني»؟","ألفونس"],[600,"من مؤلف مانغا «ناروتو»؟","ماساشي كيشيموتو"],[600,"من مؤلف مانغا «دراغون بول»؟","أكيرا تورياما"]]},
+{"id":"oldtoons","name":"كرتون زمان","group":"ثقافة شعبية","q":[[200,"ما اسم الأرنب صاحب عبارة «ما الأخبار يا دكتور؟»","باغز باني"],[200,"ما اسم القط والفأر في أشهر مطاردات الكرتون؟","توم وجيري"],[200,"ما القناة التي اشتهرت بشعار «قناة شباب المستقبل»؟","سبيستون"],[200,"ما الاسم العربي للبطة سريعة الغضب، صديقة ميكي؟","بطوط"],[200,"ما اسم البحّار الذي يأكل السبانخ ليصبح قويًا؟","باباي"],[200,"ما اسم الدب الأصفر محب العسل؟","ويني الدبدوب"],[400,"ما اسم صديقة «عدنان» في الكرتون الشهير؟","لينا"],[400,"ما اسم حارس المرمى الأسطوري في «الكابتن ماجد»؟","وليد"],[400,"في أي كرتون تعيش طفلة مع جدها في جبال الألب؟","هايدي"],[400,"ما اسم الفتى الذي ربّته الذئاب في الغابة؟","ماوكلي"],[400,"ما اسم الكلب الجبان الذي يحل الألغاز مع «شاغي»؟","سكوبي دو"],[400,"كم عدد سلاحف النينجا؟","أربع"],[600,"ما الاسم الياباني الأصلي لكرتون «الكابتن ماجد»؟","كابتن تسوباسا"],[600,"ما اسم الروبوت الذي يقوده «دوق فليد»؟","غرندايزر"],[600,"ما اسم القرصان ذي الساق الواحدة في «جزيرة الكنز»؟","جون سيلفر"],[600,"بأي اسم عُرف القط الآلي «دورايمون» في الدبلجة العربية؟","عبقور"],[600,"ما اسم المدينة التي يعيش فيها «سبونج بوب» في الدبلجة العربية؟","قاع الهامور"],[600,"ما اسم المديرة القاسية في كرتون «سالي»؟","الآنسة منشن"]]},
+{"id":"series","name":"مسلسلات عالمية","group":"ثقافة شعبية","q":[[200,"في أي مسلسل يعيش «شيلدون كوبر» مع أصدقائه العلماء؟","نظرية الانفجار العظيم"],[200,"ما المسلسل الإسباني الذي يرتدي أبطاله أقنعة «دالي» وبدلات حمراء؟","لا كاسا دي بابيل"],[200,"ما المسلسل الكوميدي عن ستة أصدقاء في نيويورك؟","فريندز"],[200,"في أي مسلسل يتصارع الجميع على «العرش الحديدي»؟","صراع العروش"],[200,"ما مسلسل الكرتون عن عائلة صفراء تعيش في «سبرينغفيلد»؟","عائلة سيمبسون"],[200,"ما المسلسل التركي التاريخي عن والد مؤسس الدولة العثمانية؟","قيامة أرطغرل"],[400,"ما مهنة «والتر وايت» قبل دخوله عالم الجريمة؟","معلم كيمياء"],[400,"ما اسم البلدة التي تدور فيها أحداث «أشياء غريبة»؟","هوكينز"],[400,"ما اسم المقهى الذي يجتمع فيه «روس» و«رايتشل» وأصدقاؤهما؟","سنترال بيرك"],[400,"ما لقب العقل المدبّر للسطو على دار سكّ العملة الإسبانية؟","البروفيسور"],[400,"ما رقم اللاعب «سيونغ جي هون» في مسابقة الألعاب القاتلة الكورية؟","456"],[400,"في أي مسلسل يدخل «مايكل سكوفيلد» السجن لتهريب أخيه؟","بريزون بريك"],[600,"ما اسم القارة التي تضم «الممالك السبع» و«كينغز لاندينغ»؟","ويستروس"],[600,"من مؤلف روايات «أغنية الجليد والنار»؟","جورج ر. ر. مارتن"],[600,"ما الاسم المستعار لوالتر وايت في عالم الجريمة؟","هايزنبرغ"],[600,"ما اسم العالم الموازي المظلم في «أشياء غريبة»؟","العالم المقلوب"],[600,"في أي مدينة إنجليزية تدور أحداث «بيكي بلايندرز»؟","برمنغهام"],[600,"ما اسم المحقق الذي يسكن 221B شارع بيكر؟","شيرلوك هولمز"]]},
+{"id":"disney","name":"ديزني وبيكسار","group":"ثقافة شعبية","q":[[200,"ما اسم السمكة الصغيرة التي يبحث عنها والدها «مارلن»؟","نيمو"],[200,"ما اسم أشهر فأر في عالم ديزني؟","ميكي ماوس"],[200,"أي أميرة نامت بعد أن وخز المغزل إصبعها؟","الأميرة النائمة"],[200,"ما اسم رجل الثلج الظريف في «ملكة الثلج»؟","أولاف"],[200,"أي أميرة فقدت حذاءها الزجاجي؟","سندريلا"],[200,"في أي فيلم يخرج جني أزرق من المصباح؟","علاء الدين"],[400,"ما اسم الأسد الأب في «الأسد الملك»؟","موفاسا"],[400,"ما اسم الوحش الأزرق الكبير في «شركة المرعبين المحدودة»؟","سولي"],[400,"ما الاسم العربي للسيارة الحمراء بطل فيلم «سيارات»؟","برق بنزين"],[400,"ما اسم الفأر الطبّاخ في «راتاتوي»؟","ريمي"],[400,"ما اسم الأميرة صاحبة الشعر الطويل جدًا؟","رابونزل"],[400,"ما اسم الأسد الشرير ذي الندبة في «الأسد الملك»؟","سكار"],[600,"ما أول فيلم طويل في تاريخ ديزني، وصدر عام 1937؟","سنو وايت والأقزام السبعة"],[600,"ما أول فيلم طويل لبيكسار، وصدر عام 1995؟","حكاية لعبة"],[600,"ما اسم الفتى الذي يحلم بالموسيقى في فيلم «كوكو»؟","ميغيل"],[600,"ما اسم البطلة التي تبحر لإعادة قلب «تي فيتي»؟","موانا"],[600,"كم شعورًا يتحكم في عقل «رايلي» في الجزء الأول من «قلبًا وقالبًا»؟","خمسة"],[600,"ما اسم المدينة التي تسكنها الحيوانات في فيلم ديزني الصادر عام 2016؟","زوتوبيا"]]},
+{"id":"heroes","name":"أبطال خارقون","group":"ثقافة شعبية","q":[[200,"ما الاسم الحقيقي لباتمان؟","بروس واين"],[200,"من أي كوكب جاء سوبرمان؟","كريبتون"],[200,"ما اسم العملاق الأخضر الذي يتحول عند الغضب؟","هالك"],[200,"من أسرع أبطال DC، صاحب البدلة الحمراء؟","فلاش"],[200,"ما الاسم الحقيقي للرجل العنكبوت؟","بيتر باركر"],[200,"من البطلة الأمازونية صاحبة الحبل الذهبي؟","المرأة الخارقة (ووندر وومان)"],[400,"ما اسم المدينة التي يحميها باتمان؟","غوثام"],[400,"من أي معدن صُنع درع كابتن أمريكا؟","الفيبرانيوم"],[400,"من العدو اللدود لباتمان صاحب الابتسامة المخيفة؟","الجوكر"],[400,"ما اسم المملكة الأفريقية في «النمر الأسود»؟","واكاندا"],[400,"كم عدد أحجار اللانهاية؟","ستة أحجار"],[400,"من الشرير الذي جمع أحجار اللانهاية وأباد نصف الكون؟","ثانوس"],[600,"من الكاتب الذي ابتكر الرجل العنكبوت مع ستيف ديتكو؟","ستان لي"],[600,"ما اسم مطرقة ثور؟","ميولنير"],[600,"ما اسم المساعد الذكي الذي يحادث آيرون مان في أفلامه الأولى؟","جارفيس"],[600,"من الأخ بالتبني لثور، المعروف بالخداع؟","لوكي"],[600,"من الممثل الذي أدى دور «آيرون مان»؟","روبرت داوني جونيور"],[600,"ما المادة التي تُضعف سوبرمان؟","الكريبتونايت"]]},
+{"id":"fantasy","name":"عوالم الخيال","group":"ثقافة شعبية","q":[[200,"ما اسم مدرسة السحر في «هاري بوتر»؟","هوغوورتس"],[200,"ما اسم سلاح فرسان الجيداي في «حرب النجوم»؟","السيف الضوئي"],[200,"من المعلم الأخضر الصغير الحكيم في «حرب النجوم»؟","يودا"],[200,"ما الرياضة التي تُلعب على المكانس الطائرة؟","الكويدتش"],[200,"من مؤلفة سلسلة «هاري بوتر»؟","ج. ك. رولينغ"],[200,"من صديق هاري بوتر ذو الشعر الأحمر؟","رون ويزلي"],[400,"إلى أي منزل ينتمي هاري بوتر في مدرسته؟","غريفندور"],[400,"من والد «لوك سكاي ووكر»؟","دارث فيدر"],[400,"من المخلوق المهووس بالخاتم في «سيد الخواتم»؟","غولوم"],[400,"من الساحر صاحب العصا واللحية الرمادية في «سيد الخواتم»؟","غاندالف"],[400,"من مدير مدرسة السحر في «هاري بوتر»؟","ألبوس دمبلدور"],[400,"ما اسم بومة هاري بوتر؟","هيدويغ"],[600,"من الهوبيت الذي حمل الخاتم إلى جبل الهلاك؟","فرودو باغنز"],[600,"ما اسم العالم الذي تدور فيه أحداث «سيد الخواتم»؟","الأرض الوسطى"],[600,"ما رقم الرصيف الذي ينطلق منه قطار مدرسة السحر؟","تسعة وثلاثة أرباع"],[600,"ما اسم المركبة الفضائية التي يقودها «هان سولو»؟","صقر الألفية"],[600,"ما الاسم الحقيقي لـ«فولدمورت»؟","توم ريدل"],[600,"من مخرج ثلاثية «سيد الخواتم»؟","بيتر جاكسون"]]},
+{"id":"emoji","name":"أفلام بالإيموجي","group":"ثقافة شعبية","type":"emoji","q":[[200,"🦁👑","الأسد الملك"],[200,"🚢🧊💔","تايتانيك"],[200,"🕷️🧑","الرجل العنكبوت"],[200,"❄️👸⛄","ملكة الثلج (Frozen)"],[200,"🐠🔍","البحث عن نيمو"],[200,"🧸🤠🚀","حكاية لعبة"],[400,"🦇🧑🌃","باتمان"],[400,"🐼🥋","كونغ فو باندا"],[400,"🧞🪔🐒","علاء الدين"],[400,"🦖🏝️","الحديقة الجوراسية"],[400,"🏎️⚡🏁","سيارات (Cars)"],[400,"🐀🍝🗼","راتاتوي"],[600,"👴🏠🎈","فوق (Up)"],[600,"🤖🌱🌍","وول-إي"],[600,"💍🌋🧙","سيد الخواتم"],[600,"🏝️🏐✈️","منبوذ (Cast Away)"],[600,"👽🚲🌕","إي تي"],[600,"🃏🤡","الجوكر"]]},
+{"id":"hollywood","name":"نجوم هوليوود","group":"ثقافة شعبية","q":[[200,"من الممثل الذي أدى دور «جاك سبارو»؟","جوني ديب"],[200,"من بطل سلسلة «المهمة المستحيلة»؟","توم كروز"],[200,"من الممثل الذي اشتهر بدور «مستر بن»؟","روان أتكينسون"],[200,"من نجم الكونغ فو الكوميدي الذي يؤدي مشاهده الخطرة بنفسه؟","جاكي شان"],[200,"من الممثل الذي أدى دور «هاري بوتر»؟","دانيال رادكليف"],[200,"من الممثل الذي أدى دور «دومينيك توريتو» في «السريع والغاضب»؟","فين ديزل"],[400,"من أدى دور «الجوكر» في «فارس الظلام» عام 2008؟","هيث ليدجر"],[400,"من الممثل الذي أدى دور «فورست غامب»؟","توم هانكس"],[400,"من الممثل الذي أدى دور «ولفرين»؟","هيو جاكمان"],[400,"من بطل سلسلة «المدمّر» (Terminator)، النمساوي الأصل؟","أرنولد شوارزنيغر"],[400,"من الممثل الذي أدى دور «نيو» في «ماتريكس»؟","كيانو ريفز"],[400,"من بطل سلسلتي «روكي» و«رامبو»؟","سيلفستر ستالون"],[600,"من فاز بأوسكار أفضل ممثل عام 2020 عن دور «الجوكر»؟","خواكين فينيكس"],[600,"من الممثل ذو الأصل المصري الفائز بالأوسكار عن دور «فريدي ميركوري»؟","رامي مالك"],[600,"من أسطورة الفنون القتالية بطل «دخول التنين»؟","بروس لي"],[600,"من الممثل الذي نال أول أوسكار له عن فيلم «العائد»؟","ليوناردو دي كابريو"],[600,"من الممثل الذي أدى دور «ماكسيموس» في «المصارع»؟","راسل كرو"],[600,"من الممثل الذي أدى دور «هانيبال ليكتر» في «صمت الحملان»؟","أنتوني هوبكنز"]]},
+{"id":"arabdrama","name":"دراما وسينما عربية","group":"ثقافة شعبية","q":[[200,"من الممثل المصري الملقب بـ«الزعيم»؟","عادل إمام"],[200,"ما المسلسل الشامي الذي تدور أحداثه في حارة دمشقية ومن شخصياته «أبو عصام»؟","باب الحارة"],[200,"ما المسلسل الكوميدي السعودي الذي رافق رمضان سنوات طويلة منذ التسعينيات؟","طاش ما طاش"],[200,"أي بلد عربي تُلقّب صناعته السينمائية بهوليوود الشرق؟","مصر"],[200,"من بطل المسلسل السعودي «سيلفي»؟","ناصر القصبي"],[200,"من الممثل المصري صاحب شخصية «اللمبي»؟","محمد سعد"],[400,"من مخرج فيلم «الرسالة»؟","مصطفى العقاد"],[400,"من بطل المسلسل التاريخي «الزير سالم»؟","سلوم حداد"],[400,"ما المسرحية المصرية الشهيرة عن طلاب يثيرون الفوضى في فصل معلمتهم؟","مدرسة المشاغبين"],[400,"من الممثلة الملقبة بـ«سندريلا الشاشة العربية»؟","سعاد حسني"],[400,"من أدى دور «حمزة» في النسخة العربية من فيلم «الرسالة»؟","عبدالله غيث"],[400,"من الممثل السوري صاحب شخصية «غوّار الطوشة»؟","دريد لحام"],[600,"من الممثلة الملقبة بـ«سيدة الشاشة العربية»؟","فاتن حمامة"],[600,"من الممثل المصري العالمي بطل «دكتور جيفاغو»؟","عمر الشريف"],[600,"ما فيلم هيفاء المنصور الذي كان أول فيلم تتقدم به السعودية رسميًا إلى سباق الأوسكار؟","وجدة"],[600,"من المخرج المصري صاحب فيلمي «الأرض» و«المصير»؟","يوسف شاهين"],[600,"من الممثل المصري الملقب بـ«وحش الشاشة»؟","فريد شوقي"],[600,"من أدى شخصية «عمر المختار» في فيلم «أسد الصحراء»؟","أنتوني كوين"]]},
+{"id":"arabmusic","name":"ألقاب الفنانين العرب","group":"ثقافة شعبية","q":[[200,"من الملقبة بـ«كوكب الشرق»؟","أم كلثوم"],[200,"من الملقب بـ«فنان العرب»؟","محمد عبده"],[200,"من الملقب بـ«العندليب الأسمر»؟","عبدالحليم حافظ"],[200,"من الملقب بـ«نجم الجيل»؟","تامر حسني"],[200,"من الملقب بـ«الهضبة»؟","عمرو دياب"],[200,"من الملقب بـ«القيصر»؟","كاظم الساهر"],[400,"من الملقب بـ«صوت الأرض»؟","طلال مداح"],[400,"من الملقب بـ«موسيقار الأجيال»؟","محمد عبدالوهاب"],[400,"من الملقبة بـ«جارة القمر»؟","فيروز"],[400,"من الملقبة بـ«فنانة العرب»؟","أحلام"],[400,"من الملقب بـ«أخطبوط العود»؟","عبادي الجوهر"],[400,"من الملقب بـ«الكينغ» في الأغنية المصرية؟","محمد منير"],[600,"من الملقبة بـ«الشحرورة»؟","صباح"],[600,"من الملقبة بـ«أميرة الطرب العربي»؟","وردة الجزائرية"],[600,"من الملقب بـ«سلطان الطرب»؟","جورج وسوف"],[600,"من الملقب بـ«ملك العود»؟","فريد الأطرش"],[600,"من الملقبة بـ«شمس الأغنية اللبنانية»؟","نجوى كرم"],[600,"من الملقب بـ«أمير الغناء العربي»؟","هاني شاكر"]]},
+{"id":"worldmusic","name":"موسيقى عالمية","group":"ثقافة شعبية","q":[[200,"من الملقب بـ«ملك البوب»؟","مايكل جاكسون"],[200,"ما الفرقة البريطانية الأشهر في الستينيات، وهي من ليفربول؟","البيتلز"],[200,"كم وترًا في الغيتار العادي؟","ستة أوتار"],[200,"من الملقب بـ«ملك الروك أند رول»؟","إلفيس بريسلي"],[200,"ما الآلة الموسيقية ذات المفاتيح البيضاء والسوداء؟","البيانو"],[200,"ما اسم حركة الرقص التي ينزلق فيها الراقص إلى الخلف وكأنه يمشي للأمام؟","مشية القمر"],[400,"ما أكثر ألبوم مبيعًا في التاريخ، وصدر عام 1982؟","Thriller"],[400,"من المغني الرئيسي لفرقة «كوين»؟","فريدي ميركوري"],[400,"من أي بلد فرقة «آبا» (ABBA)؟","السويد"],[400,"من المغنية البريطانية صاحبة ألبومات «19» و«21» و«25»؟","أديل"],[400,"من الملحّن الألماني الذي واصل التأليف بعد أن فقد سمعه؟","بيتهوفن"],[400,"ما الجائزة الموسيقية الأمريكية التي تأتي على شكل غراموفون ذهبي؟","غرامي"],[600,"من الملحّن النمساوي صاحب أوبرا «الناي السحري»؟","موزارت"],[600,"من أي بلد أسطورة الريغي «بوب مارلي»؟","جامايكا"],[600,"من مغني الراب صاحب ألبوم «The Marshall Mathers LP»؟","إمينيم"],[600,"ما المهرجان الموسيقي الأسطوري الذي أقيم في نيويورك عام 1969؟","وودستوك"],[600,"من المغنية الكولومبية صاحبة أغنية مونديال 2010 الرسمية؟","شاكيرا"],[600,"ما المسابقة الغنائية السنوية التي تتنافس فيها الدول الأوروبية؟","يوروفيجن"]]},
+{"id":"internet","name":"إنترنت وسوشال ميديا","group":"ثقافة شعبية","q":[[200,"ما التطبيق الذي شعاره شبح أبيض على خلفية صفراء؟","سناب شات"],[200,"ما أشهر تطبيق للمقاطع القصيرة، وأطلقته شركة «بايت دانس» الصينية؟","تيك توك"],[200,"ما تطبيق المراسلة الذي شعاره سماعة هاتف داخل فقاعة خضراء؟","واتساب"],[200,"ما الرمز الذي يُكتب قبل الكلمة لصنع وسم؟","علامة # (الهاشتاق)"],[200,"ما منصة بث الألعاب المباشر صاحبة الشعار البنفسجي؟","تويتش"],[200,"ما اسم الوجوه والرموز الصغيرة التي نرسلها في المحادثات؟","الإيموجي"],[400,"في أي عام تأسس يوتيوب؟","2005"],[400,"من مؤسس فيسبوك؟","مارك زوكربيرغ"],[400,"كم حرفًا كان الحد الأصلي للتغريدة؟","140 حرفًا"],[400,"ما الشركة المالكة ليوتيوب؟","غوغل"],[400,"ماذا يعني الاختصار LOL؟","أضحك بصوت عالٍ"],[400,"ما الموقع المعروف بالموسوعة الحرة؟","ويكيبيديا"],[600,"ما عنوان أول فيديو رُفع على يوتيوب؟","Me at the zoo"],[600,"ما أول فيديو تجاوز مليار مشاهدة على يوتيوب؟","Gangnam Style"],[600,"ما تطبيق مزامنة الشفاه الذي اشترته «بايت دانس» ودمجته في تطبيقها عام 2018؟","Musical.ly"],[600,"في أي عام أُطلق إنستغرام؟","2010"],[600,"ما خدمة البث التي بدأت بتأجير أقراص DVD بالبريد؟","نتفلكس"],[600,"ما الاسم المستعار لمبتكر البيتكوين المجهول؟","ساتوشي ناكاموتو"]]},
+{"id":"brands","name":"شعارات وماركات","group":"ثقافة شعبية","q":[[200,"ما الشركة التي شعارها تفاحة مقضومة؟","أبل"],[200,"ما سلسلة المطاعم التي شعارها قوسان ذهبيان؟","ماكدونالدز"],[200,"ما الشركة التي شعارها نافذة من أربعة مربعات ملونة؟","مايكروسوفت"],[200,"ما سلسلة المقاهي التي شعارها حورية بحر خضراء؟","ستاربكس"],[200,"ما المشروب الغازي المعروف بعلبته الحمراء وخطه الأبيض المتموج؟","كوكاكولا"],[200,"ما شركة الملابس الرياضية المعروفة بالخطوط الثلاثة؟","أديداس"],[400,"من أي بلد شركة «إيكيا»؟","السويد"],[400,"من أي بلد شركة «سامسونغ»؟","كوريا الجنوبية"],[400,"ما سلسلة الدجاج المقلي التي شعارها وجه العقيد «ساندرز»؟","كنتاكي (KFC)"],[400,"من أي بلد شركة «نوكيا»؟","فنلندا"],[400,"ما الشركة الدنماركية الشهيرة بمكعبات البناء البلاستيكية؟","ليغو"],[400,"ما ماركة القمصان التي شعارها تمساح أخضر صغير؟","لاكوست"],[600,"ما اسم شعار شركة «نايكي»؟","سووش (Swoosh)"],[600,"السهم في شعار «أمازون» يمتد من حرف إلى حرف. ما هما؟","من A إلى Z"],[600,"من أي بلد شركة «رولكس»؟","سويسرا"],[600,"ما الشركة الأم لعلامة «زارا»؟","إنديتكس"],[600,"من أي بلد دار الأزياء «غوتشي»؟","إيطاليا"],[600,"من أي بلد دار الأزياء «شانيل»؟","فرنسا"]]},
+{"id":"kwave","name":"الموجة الكورية","group":"ثقافة شعبية","q":[[200,"ما عاصمة كوريا الجنوبية؟","سيول"],[200,"كم عضوًا في فرقة BTS؟","سبعة أعضاء"],[200,"ما الطبق الكوري الشهير المصنوع من الملفوف المخمّر؟","الكيمتشي"],[200,"كم عضوة في فرقة «بلاكبينك»؟","أربع عضوات"],[200,"ما أشهر رياضة قتالية كورية؟","التايكوندو"],[200,"ما أشهر شركة كورية لصناعة الهواتف؟","سامسونغ"],[400,"ما اسم الأبجدية الكورية؟","الهانغول"],[400,"ما عملة كوريا الجنوبية؟","الوون"],[400,"ما فيلم الزومبي الكوري الذي تدور أحداثه داخل قطار؟","قطار إلى بوسان"],[400,"من مغني «غانغنام ستايل»؟","ساي (PSY)"],[400,"ما اللعبة الأولى في مسلسل «لعبة الحبار»؟","ضوء أخضر، ضوء أحمر"],[400,"ما الاسم الذي يُطلق على جمهور BTS؟","آرمي (ARMY)"],[600,"من أي بلد «ليسا» عضوة بلاكبينك؟","تايلاند"],[600,"ما أول أغنية لـBTS بالإنجليزية كاملة، وصدرت عام 2020؟","Dynamite"],[600,"من مخرج فيلم «طفيلي»؟","بونغ جون هو"],[600,"ما اسم الزي التقليدي الكوري؟","الهانبوك"],[600,"ما شركة الترفيه التي أسست فرقة BTS؟","بيغ هِت"],[600,"ما الطبق الكوري المكوّن من أرز تُخلط معه الخضار واللحم؟","بيبيمباب"]]},
+{"id":"wwe","name":"مصارعة حرة","group":"ثقافة شعبية","q":[[200,"من المصارع صاحب عبارة «لا تستطيع رؤيتي»؟","جون سينا"],[200,"من المصارع والممثل الملقب بـ«الصخرة»؟","دوين جونسون (ذا روك)"],[200,"من المصارع المقنّع صاحب حركة 619؟","راي ميستيريو"],[200,"ما أكبر عرض سنوي في WWE؟","راسلمانيا"],[200,"من المصارع العملاق القادم من الهند؟","ذا غريت كالي"],[200,"من المصارع صاحب الشارب الأصفر وصيحة «هالكامانيا»؟","هالك هوغان"],[400,"كم مصارعًا يشارك في نزال «رويال رامبل» التقليدي؟","30 مصارعًا"],[400,"من الأخ غير الشقيق للأندرتيكر في قصص الحلبة، صاحب القناع الأحمر؟","كين"],[400,"من صاحب حركة «RKO»؟","راندي أورتن"],[400,"من المصارع الملقب بـ«الزعيم القبلي»؟","رومان رينز"],[400,"في أي مدينة سعودية أقيم عرض «أعظم رويال رامبل» عام 2018؟","جدة"],[400,"من المصارع الملقب بـ«ستون كولد»؟","ستيف أوستن"],[600,"من أنهى سلسلة الانتصارات الأسطورية للأندرتيكر عام 2014؟","بروك ليسنر"],[600,"من مالك WWE التاريخي لعقود؟","فينس مكمان"],[600,"من صاحب حركة «سويت تشين ميوزيك»؟","شون مايكلز"],[600,"ما العرض السنوي الذي بدأته WWE في الرياض عام 2018؟","كراون جول"],[600,"من المصارع الملقب بـ«اللعبة» (The Game)؟","تريبل إتش"],[600,"ما الحركة القاضية الأشهر للأندرتيكر؟","تومبستون"]]},
+{"id":"act","name":"تمثيل بلا كلام","group":"تحديات","type":"act","q":[[200,"سبّاح"],[200,"طبّاخ"],[200,"قطة"],[200,"لاعب كرة قدم"],[400,"طبيب أسنان"],[400,"رائد فضاء"],[400,"سائق دراجة نارية"],[400,"بطريق"],[600,"مهندس معماري"],[600,"مروّض أسود"],[600,"مذيع نشرة الطقس"],[600,"منقذ على الشاطئ"],[200,"حلّاق"],[200,"صيّاد سمك"],[400,"عامل توصيل طلبات"],[400,"مصوّر"],[600,"حكم يُشهر بطاقة حمراء"],[600,"شخص عالق في مصعد"]]},
+{"id":"draw","name":"ارسم وخمّن","group":"تحديات","type":"draw","q":[[200,"شمس"],[200,"بيت"],[200,"شجرة"],[200,"سمكة"],[400,"طائرة"],[400,"برج إيفل"],[400,"نظارة"],[400,"مظلة"],[600,"الكرة الأرضية"],[600,"جمل في الصحراء"],[600,"إشارة مرور"],[600,"رجل ثلج"],[200,"قمر ونجوم"],[200,"سيارة"],[400,"دراجة هوائية"],[400,"هاتف جوال"],[600,"بركان ثائر"],[600,"ملعب كرة قدم"]]},
+{"id":"letter","name":"حرف وخمسة","group":"تحديات","type":"letter","q":[[200,"م","محمد، ماعز، موز، مفتاح، مصر"],[200,"ب","باسم، بقرة، برتقال، باب، بلجيكا"],[200,"س","سعيد، سمكة، سبانخ، سيارة، سوريا"],[200,"ت","تميم، تمساح، تفاح، تلفاز، تونس"],[400,"ك","كريم، كلب، كمثرى، كرسي، كندا"],[400,"ف","فهد، فيل، فراولة، فنجان، فرنسا"],[400,"ع","عمر، عصفور، عنب، علبة، عُمان"],[400,"ر","رامي، رنّة، رمان، رف، روسيا"],[600,"ز","زياد، زرافة، زيتون، زجاج، زامبيا"],[600,"ط","طارق، طاووس، طماطم، طاولة، طاجيكستان"],[600,"ن","نايف، نمر، نعناع، نافذة، نيجيريا"],[600,"ه","هاني، هدهد، هيل، هاتف، هولندا"],[200,"ل","ليلى، لاما، ليمون، لوح، لبنان"],[200,"أ","أحمد، أسد، أناناس، إبريق، ألمانيا"],[400,"ق","قاسم، قرد، قمح، قلم، قطر"],[400,"ج","جمال، جمل، جزر، جرس، جيبوتي"],[600,"غ","غسان، غزال، غار، غسالة، غانا"],[600,"د","داود، دب، دخن، درج، دومينيكا"]]}
+];
+const ART={
+"general":"<svg viewBox=\"0 0 36 36\"><path fill=\"#FFD983\" d=\"M29 11.06c0 6.439-5 7.439-5 13.44 0 3.098-3.123 3.359-5.5 3.359-2.053 0-6.586-.779-6.586-3.361C11.914 18.5 7 17.5 7 11.06 7 5.029 12.285.14 18.083.14 23.883.14 29 5.029 29 11.06z\"/><path fill=\"#CCD6DD\" d=\"M22.167 32.5c0 .828-2.234 2.5-4.167 2.5-1.933 0-4.167-1.672-4.167-2.5 0-.828 2.233-.5 4.167-.5 1.933 0 4.167-.328 4.167.5z\"/><path fill=\"#FFCC4D\" d=\"M22.707 10.293a.999.999 0 0 0-1.414 0L18 13.586l-3.293-3.293a.999.999 0 1 0-1.414 1.414L17 15.414V26a1 1 0 1 0 2 0V15.414l3.707-3.707a.999.999 0 0 0 0-1.414z\"/><path fill=\"#99AAB5\" d=\"M24 31a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-6h12v6z\"/><path fill=\"#CCD6DD\" d=\"M11.999 32a1 1 0 0 1-.163-1.986l12-2a.994.994 0 0 1 1.15.822.999.999 0 0 1-.822 1.15l-12 2a.927.927 0 0 1-.165.014zm0-4a1 1 0 0 1-.163-1.986l12-2a.995.995 0 0 1 1.15.822.999.999 0 0 1-.822 1.15l-12 2a.927.927 0 0 1-.165.014z\"/><\/svg>",
+"geo":"<svg viewBox=\"0 0 36 36\"><circle cx=\"18\" cy=\"18\" r=\"18\" fill=\"#88C9F9\"/><path fill=\"#5C913B\" d=\"M25.716 1.756c-1.022.568-1.872 1.528-3.028 1.181-1.875-.562-4.375-1.812-6-.25s-2 3 0 2.938 3.375-2.438 4.375-1.438.749 1.813-1.625 2.125S14.5 7 13.125 7s-1.688.812-.75 1.688-.563.937-2.125 1.812.375 1.25 1.688 2 2.312-.188 2.875-1.438 2.981-2.75 3.99-2.562c1.01.188 1.01.688.822 1.562s.75.625.812-.375 1.188-1.75 2.062-1.812 1.625 1.188.625 1.812-2 1.125-.75 1.438 2.125 1.938.688 2.625-3.937 1.125-5.062.562-3.688-1.375-4.375-.938-1.062.89-1.875 1.195c-.812.305-4.125 1.805-4.188 3.743S7.438 22.438 8.75 22.5s4.5-.812 5.5-1.625 2.375-.625 2.812.312.125 1.5-.312 3 .286 2.25.987 3.562c.701 1.312 1.263 2.062 1.263 3s1 1.875 2.5.312 2.875-4.625 3.5-5.75 1.125-3.625 1.875-4.125 1.938-1.688 1.062-1.5-2.625-.062-3.062-1.312-2.312-3.625-1.438-3.875 1.875 1.39 2.25 2.164c.375.774.875 1.711 1.625 1.961s2.375-1.673 2.875-1.961c.5-.289.125-1.476-.875-1.351s-2.312 0-2.312-.624 1.25-1.438 2.25-1.25 1.75.5 2.375 1.25 1.875 2.125 2.375 3 .875 1 1.125-.562c.166-1.038.387-1.609.59-2.222-1.013-5.829-4.82-10.683-9.999-13.148z\"/><\/svg>",
+"capitals":"<svg viewBox=\"0 0 36 36\"><path fill=\"#292F33\" d=\"M7 11h22v18H7z\"/><path fill=\"#CCD6DD\" d=\"M8 29c0 1.104-.597 2-1.333 2H5.333C4.597 31 4 30.104 4 29V11c0-1.104.597-2 1.333-2h1.333C7.403 9 8 9.896 8 11v18zm24 0c0 1.104-.597 2-1.333 2h-1.334C28.597 31 28 30.104 28 29V11c0-1.104.597-2 1.333-2h1.334C31.403 9 32 9.896 32 11v18zm-16 0c0 1.104-.597 2-1.333 2h-1.333C12.597 31 12 30.104 12 29V11c0-1.104.597-2 1.333-2h1.333C15.403 9 16 9.896 16 11v18zm8 0c0 1.104-.598 2-1.334 2h-1.332C20.598 31 20 30.104 20 29V11c0-1.104.598-2 1.334-2h1.332C23.402 9 24 9.896 24 11v18z\"/><path fill=\"#9AAAB4\" d=\"M33 30a2 2 0 0 1-2 2H5a2 2 0 0 1 0-4h26a2 2 0 0 1 2 2z\"/><path fill=\"#CCD6DD\" d=\"M35 32a2 2 0 0 1-2 2H3a2 2 0 0 1 0-4h30a2 2 0 0 1 2 2z\"/><path fill=\"#E1E8ED\" d=\"M36 33.5a1.5 1.5 0 0 1-1.5 1.5h-33a1.5 1.5 0 1 1 0-3h33a1.5 1.5 0 0 1 1.5 1.5z\"/><path fill=\"#9AAAB4\" d=\"M33 10c0-1.104-.956-2-2.133-2H5c-1.179 0-2 .896-2 2 0 .751.386 1.398 1 1.74V13h4v-1h4v1h4v-1h4v1h4v-1h4v1h4v-1.312c.599-.354 1-.975 1-1.688z\"/><path fill=\"#CCD6DD\" d=\"M2 8.444C2 7.413 3.012 7 3.012 7l14.904-7 15.047 7S34 7.231 34 8.45V9H2v-.556z\"/><path fill=\"#9AAAB4\" d=\"M18 2.542S7.681 7.407 6.65 7.844C5.619 8.281 5.964 9 6.651 9h22.646c1.062 0 .812-.812-.031-1.25C28.422 7.312 18 2.542 18 2.542z\"/><path fill=\"#CCD6DD\" d=\"M34 9a1 1 0 0 1-1 1H3a1 1 0 0 1 0-2l30 .006c.553 0 1 .442 1 .994z\"/><\/svg>",
+"history":"<svg viewBox=\"0 0 36 36\"><path fill=\"#C1694F\" d=\"M27.843 11.9c.205-.371.39-.766.548-1.183 1.209-3.187.467-6.423-1.658-7.229-1.588-.602-3.499.326-4.868 2.164-.397-1.141-.548-2.209-.092-2.652h-8.228c.455.443.304 1.511-.093 2.652-1.369-1.838-3.28-2.766-4.868-2.164-2.125.806-2.868 4.042-1.659 7.229.158.418.344.812.548 1.183-1.184 1.166-2.157 2.879-2.157 5.563 0 6.17 8.227 13.39 9.256 15.447-.126.045 6.297.045 6.171 0C21.773 30.852 30 23.633 30 17.462c0-2.683-.973-4.396-2.157-5.562zM11.488 9.214c-.382.382-1.333.768-2.377 1.418a4.641 4.641 0 0 1-.299-.631c-.617-1.624-.237-3.272.845-3.683.931-.354 2.076.329 2.772 1.559-.335.585-.673 1.069-.941 1.337zm15.017.787a4.712 4.712 0 0 1-.299.632c-1.044-.65-1.995-1.036-2.377-1.418-.268-.268-.606-.753-.94-1.337.695-1.23 1.841-1.913 2.772-1.559 1.081.41 1.461 2.058.844 3.682z\"/><path fill=\"#272B2B\" d=\"M18.546 31.747H16.63c-2.057 0-5.142.971-5.142 3.027 0 1.029 3.942 1.143 6.085 1.143h.032c2.143 0 6.084-.113 6.084-1.143-.001-2.056-3.085-3.027-5.143-3.027zM30 17.462c0-2.611-.923-4.299-2.063-5.462H7.38c-1.14 1.163-2.063 2.852-2.063 5.462 0 1.481.481 3.022 1.216 4.538h22.251C29.519 20.484 30 18.943 30 17.462zM23.688 1.373c0-1.011-3.808-1.159-5.972-1.164H17.6c-2.164.005-5.972.152-5.972 1.164 0 2.013 3.796 2.942 5.887 2.982h.285c2.093-.041 5.888-.97 5.888-2.982z\"/><path fill=\"#C1694F\" d=\"M13.031 20H10.46c-.284 0-.514-.216-.514-.5s.23-.5.514-.5H13v-4H9v1h2.488c.284 0 .514.216.514.5s-.23.5-.514.5H9.062C8.521 17 8 16.854 8 16.229v-1.315c0-.726.604-.914.888-.914h4.143c.698 0 .969.479.969.915v4.114c0 .617-.458.971-.969.971zm14 0h-2.572c-.283 0-.514-.216-.514-.5s.231-.5.514-.5H27v-4h-4v1h2.488c.283 0 .514.216.514.5s-.231.5-.514.5h-2.426c-.541 0-1.062-.146-1.062-.771v-1.315c0-.726.604-.914.889-.914h4.143c.697 0 .968.479.968.915v4.114c0 .617-.458.971-.969.971zm-7 0h-2.572c-.283 0-.514-.216-.514-.5s.231-.5.514-.5H20v-4h-4v1h2.488c.283 0 .514.216.514.5s-.231.5-.514.5h-2.426c-.541 0-1.062-.146-1.062-.771v-1.315c0-.726.604-.914.889-.914h4.143c.697 0 .968.479.968.915v4.114c0 .617-.458.971-.969.971z\"/><\/svg>",
+"arabic":"<svg viewBox=\"0 0 36 36\"><path fill=\"#99AAB5\" d=\"M4.167 32.729c.292.167.626.271.987.271a2 2 0 1 0-2-2c0 .361.103.695.27.987L.278 35.133 1.154 28l9-7 5 5-7 9-7.134.876 3.147-3.147z\"/><path fill=\"#66757F\" d=\"M22.511 5.308a2.946 2.946 0 0 0 0 4.167l4.167 4.168a2.948 2.948 0 0 0 4.167 0l4.167-4.168a2.948 2.948 0 0 0 0-4.167l-4.167-4.167a2.946 2.946 0 0 0-4.167 0l-4.167 4.167z\"/><path fill=\"#31373D\" d=\"M9.511 18.309 26.713 1.105l8.333 8.335-17.201 17.203a2.949 2.949 0 0 1-4.168 0l-4.166-4.168a2.945 2.945 0 0 1 0-4.166z\"/><path fill=\"#66757F\" d=\"m17.469 10.35 2.125-2.125 8.334 8.334-2.125 2.125z\"/><\/svg>",
+"islamic":"<svg viewBox=\"0 0 36 36\"><path fill=\"#F4900C\" d=\"M23 4.326c0 4.368-9.837 6.652-9.837 13.206 0 2.184 1.085 4.468 2.177 4.468h15.291c1.093 0 2.192-2.284 2.192-4.468C32.823 10.977 23 8.694 23 4.326z\"/><path fill=\"#FFD983\" d=\"M35 33.815C35 35.022 34.711 36 32.815 36h-19.66C11.26 36 11 35.022 11 33.815V22.894c0-1.206.26-1.894 2.156-1.894h19.66c1.895 0 2.184.688 2.184 1.894v10.921z\"/><path fill=\"#FFD983\" d=\"M23 34a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2h18a2 2 0 0 1 2 2v1z\"/><path fill=\"#662113\" d=\"M26 29c0-3-1.896-5-3-5s-3 2-3 5v7h6v-7zm-8 2.333c0-2-1.264-3.333-2-3.333s-2 1.333-2 3.333V36h4v-4.667zm14 0c0-2-1.264-3.333-2-3.333s-2 1.333-2 3.333V36h4v-4.667z\"/><path fill=\"#FFD983\" d=\"M9 34a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v26z\"/><path fill=\"#F4900C\" d=\"M5.995.326c0 1.837-2.832 2.918-2.832 5.675 0 .919.312 2 .627 2h4.402c.314 0 .631-1.081.631-2 0-2.757-2.828-3.838-2.828-5.675z\"/><path fill=\"#FFAC33\" d=\"M10 12a1 1 0 0 1-1 1H3a1 1 0 0 1 0-2h6a1 1 0 0 1 1 1zm0-4a1 1 0 0 1-1 1H3a1 1 0 0 1 0-2h6a1 1 0 0 1 1 1z\"/><\/svg>",
+"saudi":"<svg viewBox=\"0 0 36 36\"><path fill=\"#C1694F\" d=\"M21.978 20.424a29.331 29.331 0 0 0-.247-2.325 30.78 30.78 0 0 0-1.885-6.93c-.527-1.299-.943-2.043-.943-2.043l-3.613.466s.417.87.868 2.575c.183.692.371 1.524.54 2.495.086.49.166 1.012.238 1.573.1.781.183 1.632.242 2.549.034.518.058 1.058.074 1.619.006.204.015.401.018.611a14.52 14.52 0 0 1-.118 1.989c-.074.6-.182 1.197-.311 1.789a26.225 26.225 0 0 1-.67 2.475 34.793 34.793 0 0 1-.655 1.84c-.344.891-.69 1.692-.989 2.359-.502 1.119-.871 1.863-.871 2.018 0 .49.35 1.408 2.797 2.02 3.827.956 4.196-.621 4.196-.621s.243-.738.526-2.192c.14-.718.289-1.605.424-2.678.081-.642.156-1.348.222-2.116a61.85 61.85 0 0 0 .22-4.864c.002-.246.008-.484.008-.737 0-.64-.03-1.261-.071-1.872z\"/><path fill=\"#D99E82\" d=\"M18.306 30.068c-1.403-.244-2.298-.653-2.789-.959-.344.891-.69 1.692-.989 2.359.916.499 2.079.895 3.341 1.114.729.127 1.452.191 2.131.191.414 0 .803-.033 1.176-.08.14-.718.289-1.605.424-2.678-.444.157-1.548.357-3.294.053zm1.06-4.673c-1.093-.108-1.934-.348-2.525-.602a26.225 26.225 0 0 1-.67 2.475c.864.326 1.881.561 2.945.666.429.042.855.064 1.27.064.502 0 .978-.039 1.435-.099.068-.8.125-1.667.165-2.605-.628.135-1.509.21-2.62.101zm.309-2.133c.822 0 1.63-.083 2.366-.228.002-.246.008-.484.008-.737 0-.641-.029-1.262-.071-1.873-.529.138-1.285.272-2.352.286-1.084-.005-1.847-.155-2.374-.306.006.204.015.401.018.611a14.52 14.52 0 0 1-.118 1.989c.763.161 1.605.253 2.461.257l.062.001zm-.249-4.577a12.08 12.08 0 0 0 2.304-.585 30.343 30.343 0 0 0-.485-2.513c-.496.204-1.199.431-2.181.572a9.03 9.03 0 0 1-2.129.077c.1.781.183 1.632.242 2.549.152.006.29.029.446.029.588.001 1.2-.043 1.803-.129zm1.271-5.116a30.223 30.223 0 0 0-.852-2.4 9.452 9.452 0 0 1-1.737.659 9.23 9.23 0 0 1-1.951.339c.183.692.371 1.524.54 2.495a12.42 12.42 0 0 0 2.094-.376c.679-.188 1.31-.44 1.906-.717z\"/><path fill=\"#3E721D\" d=\"M32.61 4.305c-.044-.061-4.48-5.994-10.234-3.39-2.581 1.167-4.247 3.074-4.851 5.535-1.125-1.568-2.835-2.565-5.093-2.968C6.233 2.376 2.507 9.25 2.47 9.32c-.054.102-.031.229.056.305s.217.081.311.015c.028-.02 2.846-1.993 7.543-1.157 4.801.854 8.167 1.694 8.201 1.702a.254.254 0 0 0 .245-.073c.032-.035 3.22-3.46 6.153-4.787 4.339-1.961 7.298-.659 7.326-.646a.252.252 0 0 0 .298-.07.246.246 0 0 0 .007-.304z\"/><path fill=\"#5C913B\" d=\"M27.884 7.63c-4.405-2.328-7.849-1.193-9.995.22-2.575-.487-7.334-.459-11.364 4.707-4.983 6.387-.618 14.342-.573 14.422a.376.376 0 0 0 .689-.086c.015-.054 1.527-5.52 5.35-10.118 2.074-2.496 4.55-4.806 6.308-6.34 1.762.298 4.327.947 6.846 2.354 4.958 2.773 7.234 7.466 7.257 7.513a.372.372 0 0 0 .379.212.377.377 0 0 0 .325-.287c.02-.088 1.968-8.8-5.222-12.597z\"/><\/svg>",
+"proverbs":"<svg viewBox=\"0 0 36 36\"><path fill=\"#BDDDF4\" d=\"M18 1C8.059 1 0 7.268 0 15c0 4.368 2.574 8.268 6.604 10.835C6.08 28.144 4.859 31.569 2 35c5.758-.96 9.439-3.761 11.716-6.416 1.376.262 2.805.416 4.284.416 9.941 0 18-6.268 18-14S27.941 1 18 1z\"/><circle cx=\"18\" cy=\"15\" r=\"2\" fill=\"#2A6797\"/><circle cx=\"26\" cy=\"15\" r=\"2\" fill=\"#2A6797\"/><circle cx=\"10\" cy=\"15\" r=\"2\" fill=\"#2A6797\"/><\/svg>",
+"who":"<svg viewBox=\"0 0 36 36\"><path fill=\"#66757F\" d=\"M33 36v-1a6 6 0 0 0-6-6H9a6 6 0 0 0-6 6v1h30zm-6.25-15.565c1.188.208 2.619.129 2.416.917-.479 1.854-2.604 1.167-2.979 1.188-.375.02.563-2.105.563-2.105z\"/><path fill=\"#292F33\" d=\"M27.062 20.645c1.875.25 2.541.416 1.166.958-.772.305-2.243 4.803-3.331 4.118-1.087-.685 2.165-5.076 2.165-5.076z\"/><path fill=\"#66757F\" d=\"M9.255 20.435c-1.188.208-2.619.129-2.416.917.479 1.854 2.604 1.167 2.979 1.188.375.02-.563-2.105-.563-2.105z\"/><path fill=\"#292F33\" d=\"M8.943 20.645c-1.875.25-2.541.416-1.166.958.772.305 2.243 4.803 3.331 4.118 1.088-.685-2.165-5.076-2.165-5.076z\"/><path fill=\"#FFAC33\" d=\"M21.771 4.017c-1.958-.634-6.566-.461-7.718 1.037-2.995.058-6.508 2.764-6.969 6.335-.456 3.534.56 5.175.922 7.833.409 3.011 2.102 3.974 3.456 4.377 1.947 2.572 4.017 2.462 7.492 2.462 6.787 0 10.019-4.541 10.305-12.253.172-4.665-2.565-8.198-7.488-9.791z\"/><path fill=\"#FFDC5D\" d=\"M25.652 14.137c-.657-.909-1.497-1.641-3.34-1.901.691.317 1.353 1.411 1.44 2.016.086.605.173 1.094-.374.49-2.192-2.423-4.579-1.469-6.944-2.949-1.652-1.034-2.155-2.177-2.155-2.177s-.202 1.526-2.707 3.081c-.726.451-1.593 1.455-2.073 2.937-.346 1.066-.238 2.016-.238 3.64 0 4.74 3.906 8.726 8.726 8.726s8.726-4.02 8.726-8.726c-.004-2.948-.312-4.1-1.061-5.137z\"/><path fill=\"#C1694F\" d=\"M18.934 21.565h-1.922a.481.481 0 0 1-.481-.481v-.174c0-.265.215-.482.481-.482h1.922c.265 0 .482.216.482.482v.174a.481.481 0 0 1-.482.481\"/><path fill=\"#292F33\" fill-rule=\"evenodd\" d=\"M7.657 14.788c.148.147.888.591 1.036 1.034.148.443.445 2.954 1.333 3.693.916.762 4.37.478 5.032.149 1.48-.738 1.662-2.798 1.924-3.842.148-.591 1.036-.591 1.036-.591s.888 0 1.036.591c.262 1.044.444 3.104 1.924 3.841.662.33 4.116.614 5.034-.147.887-.739 1.183-3.25 1.331-3.694.146-.443.888-.886 1.035-1.034.148-.148.148-.739 0-.887-.296-.295-3.788-.559-7.548-.148-.75.082-1.035.295-2.812.295-1.776 0-2.062-.214-2.812-.295-3.759-.411-7.252-.148-7.548.148-.149.148-.149.74-.001.887z\" clip-rule=\"evenodd\"/><path fill=\"#66757F\" d=\"M7.858 8.395S9.217-.506 13.79.023c3.512.406 4.89.825 7.833.097 1.947-.482 4.065 1.136 5.342 4.379a27.72 27.72 0 0 1 1.224 4.041s3.938-.385 4.165 1.732c.228 2.117-4.354 4.716-15.889 4.716C10 14.987 3.33 12.63 3.013 10.657c-.317-1.973 4.845-2.262 4.845-2.262z\"/><path fill=\"#292F33\" d=\"M8.125 7.15s-.27 1.104-.406 1.871c-.136.768.226 1.296 2.705 1.824 3.287.7 10.679.692 15.058-.383 1.759-.432 2.886-.72 2.751-1.583-.167-1.068-.196-1.066-.541-2.208 0 0-1.477.502-3.427.96-2.66.624-9.964.911-13.481.144-1.874-.41-2.659-.625-2.659-.625zm-.136 13.953c-.354.145 2.921 1.378 7.48 1.458 4.771.084 6.234.39 5.146 1.459-1.146 1.125-.852 2.894-.771 3.418.081.524 2.047 1.916 2.208 2.56.161.645-1.229 5.961-1.229 5.961l-8.729-.252c-2.565-8.844-2.883-8.501-4.105-13.604-.241-1.008 0-1 0-1z\"/><path fill=\"#66757F\" d=\"M6.989 21.144c-.354.146 2.921 1.378 7.48 1.458 4.771.084 6.234.39 5.146 1.459-1.146 1.125-.664 2.894-.583 3.418.081.524 1.859 1.916 2.021 2.561.16.644-1.231 5.96-1.231 5.96l-8.729-.252c-2.565-8.844-2.883-8.501-4.105-13.604-.24-1.008.001-1 .001-1z\"/><path fill=\"#292F33\" d=\"M28.052 21.103c.354.145-2.921 1.378-7.479 1.458-4.771.084-6.234.39-5.146 1.459 1.146 1.125 2.976 2.892 2.896 3.416-.081.524-4.172 1.918-4.333 2.562-.161.645 1.229 5.961 1.229 5.961l8.729-.252c2.565-8.844 2.883-8.501 4.104-13.604.241-1.008 0-1 0-1z\"/><path fill=\"#66757F\" d=\"M28.958 21.103c.354.145-2.921 1.378-7.479 1.458-4.771.084-6.234.39-5.146 1.459 1.146 1.125 2.977 2.892 2.896 3.416-.081.524-4.172 1.918-4.333 2.562-.161.645 1.229 5.961 1.229 5.961l8.657.01c2.565-8.844 2.955-8.763 4.177-13.866.24-1.008-.001-1-.001-1z\"/><\/svg>",
+"science":"<svg viewBox=\"0 0 36 36\"><g fill=\"#66757F\"><path d=\"m19.78 21.345-6.341-6.342-.389 4.38 2.35 2.351z\"/><path d=\"M15.4 22.233a.507.507 0 0 1-.354-.146l-2.351-2.351a.501.501 0 0 1-.145-.397l.389-4.38a.5.5 0 0 1 .851-.309l6.341 6.342a.5.5 0 0 1-.31.851l-4.379.389-.042.001zm-1.832-3.039 2.021 2.021 3.081-.273-4.828-4.828-.274 3.08z\"/><\/g><path fill=\"#8899A6\" d=\"M31 32h-3c0-3.314-2.63-6-5.875-6-3.244 0-5.875 2.686-5.875 6H8.73a2 2 0 0 0-4 0 2 2 0 0 0 0 4H31a2 2 0 0 0 0-4z\"/><path fill=\"#8899A6\" d=\"M20 10v4a7 7 0 1 1 0 14h-8.485c2.018 2.443 5.069 4 8.485 4 6.075 0 11-4.925 11-11s-4.925-11-11-11z\"/><path fill=\"#67757F\" d=\"M16.414 30.414a2 2 0 0 1-2.828 0l-9.899-9.9a2 2 0 1 1 2.829-2.828l9.899 9.9a2 2 0 0 1-.001 2.828zm-7.225-1.786a1 1 0 1 1 .278 1.98l-5.942.834a1 1 0 1 1-.277-1.981l5.941-.833z\"/><path fill=\"#66757F\" d=\"m27.341 2.98 4.461 4.461-3.806 3.807-4.461-4.461z\"/><path fill=\"#AAB8C2\" d=\"M34.037 7.083a2.12 2.12 0 0 1-2.997 0l-3.339-3.34A2.12 2.12 0 0 1 30.696.747l3.342 3.34a2.12 2.12 0 0 1-.001 2.996zm-14.56 15.026-6.802-6.803a1.003 1.003 0 0 1 0-1.414l9.858-9.858a1.003 1.003 0 0 1 1.414 0l6.801 6.803a1.003 1.003 0 0 1 0 1.414l-9.858 9.858a1.001 1.001 0 0 1-1.413 0z\"/><path fill=\"#E1E8ED\" d=\"m13.766 12.8 1.638-1.637 8.216 8.216-1.638 1.637z\"/><\/svg>",
+"body":"<svg viewBox=\"0 0 36 36\"><path fill=\"#EA596E\" d=\"M29.896 26.667c.003.283-.07.653-.146.958-.531 2.145-2.889 4.552-6.208 4.333-3.008-.198-5.458-1.642-5.458-3.667s2.444-3.667 5.458-3.667 6.335.018 6.354 2.043z\"/><path fill=\"#DD2E44\" d=\"M23.542 24.964c-1.619 0-5.314.448-6.162.448-1.498 0-2.713.94-2.713 2.1 0 .558.286 1.062.744 1.438 0 0 1.006 1.009 2.818.525.793-.212 2.083-1.786 4.354-2.036 1.131-.125 3.25.75 6.974.771.16-.344.193-.583.193-.583 0-2.027-3.194-2.663-6.208-2.663z\"/><path fill=\"#F4ABBA\" d=\"M29.75 27.625s2.184-.443 3.542-2.229c1.583-2.083 1.375-4.312 1.375-4.312 1.604-3-.5-5.813-.5-5.813C33.958 12.104 32 10.792 32 10.792c-1.271-3.021-4.083-3.833-4.083-3.833-2.208-2.583-6.125-2.5-6.125-2.5s-3.67-1.345-8.708.167c-.833.25-3.625.833-5.667 2.083C.981 10.649.494 16.793.584 17.792 1.083 23.375 5 24.375 7.5 24.958c.583 1.583 2.729 4.5 6.583 3.417 4.75-.833 6.75-2.25 7.917-2.25s4.417 1.25 7.75 1.5z\"/><g fill=\"#EA596E\"><path d=\"M17.737 18.648c2.328-1.255 3.59-1.138 4.704-1.037.354.032.689.057 1.028.055 1.984-.045 3.591-.881 4.302-1.69a.501.501 0 0 0-.752-.661c-.548.624-1.899 1.313-3.573 1.351-.3.009-.601-.021-.913-.05-1.195-.111-2.679-.247-5.271 1.152-.665.359-1.577.492-2.565.592-2.197-3.171-.875-5.933-.497-6.591.037.002.073.014.111.014.4 0 .802-.098 1.166-.304a.5.5 0 0 0-.492-.87 1.426 1.426 0 0 1-1.88-.467.5.5 0 0 0-.841.539c.237.371.571.65.948.837-.521 1.058-1.51 3.84.372 6.951-1.324.13-2.65.317-3.688.986a7.182 7.182 0 0 0-1.878 1.791c-.629-.108-2.932-.675-3.334-3.231.25-.194.452-.45.577-.766a.5.5 0 1 0-.93-.368.772.772 0 0 1-.454.461.777.777 0 0 1-.643-.07.5.5 0 0 0-.486.874c.284.158.588.238.89.238.037 0 .072-.017.109-.019.476 2.413 2.383 3.473 3.732 3.794a3.69 3.69 0 0 0-.331 1.192.5.5 0 0 0 .454.542l.045.002a.5.5 0 0 0 .498-.456c.108-1.213 1.265-2.48 2.293-3.145.964-.621 2.375-.752 3.741-.879 1.325-.121 2.577-.237 3.558-.767zm12.866-1.504a.5.5 0 0 0 .878.48c.019-.034 1.842-3.449-1.571-5.744a.5.5 0 0 0-.558.83c2.644 1.778 1.309 4.326 1.251 4.434zM9.876 9.07a.497.497 0 0 0 .406-.208c1.45-2.017 3.458-1.327 3.543-1.295a.5.5 0 0 0 .345-.938c-.96-.356-3.177-.468-4.7 1.65a.5.5 0 0 0 .406.791zm13.072-1.888c2.225-.181 3.237 1.432 3.283 1.508a.5.5 0 0 0 .863-.507c-.054-.091-1.34-2.218-4.224-1.998a.5.5 0 0 0 .078.997zm9.15 14.611c-.246-.014-.517.181-.539.457-.002.018-.161 1.719-1.91 2.294a.499.499 0 0 0 .157.975.499.499 0 0 0 .156-.025c2.372-.778 2.586-3.064 2.594-3.161a.502.502 0 0 0-.458-.54z\"/><path d=\"M7.347 16.934a.5.5 0 1 0 .965.26 1.423 1.423 0 0 1 1.652-1.014.5.5 0 0 0 .205-.979 2.354 2.354 0 0 0-1.248.086c-1.166-1.994-.939-3.96-.936-3.981a.502.502 0 0 0-.429-.562.503.503 0 0 0-.562.427c-.013.097-.28 2.316 1.063 4.614a2.376 2.376 0 0 0-.71 1.149zm11.179-2.47a1.069 1.069 0 0 1 1.455.015.502.502 0 0 0 .707-.011.5.5 0 0 0-.01-.707 2.004 2.004 0 0 0-.797-.465c.296-1.016.179-1.467-.096-2.312a20.6 20.6 0 0 1-.157-.498l-.03-.1c-.364-1.208-.605-2.005.087-3.13a.5.5 0 0 0-.852-.524c-.928 1.508-.587 2.637-.192 3.944l.03.1c.059.194.113.364.163.517.247.761.322 1.016.02 1.936a2.022 2.022 0 0 0-1.01.504.5.5 0 0 0 .682.731zm6.365-2.985a2 2 0 0 0 .859-.191.5.5 0 0 0-.426-.905 1.072 1.072 0 0 1-1.384-.457.5.5 0 1 0-.881.472c.18.336.448.601.76.785-.537 1.305-.232 2.691.017 3.426a.5.5 0 1 0 .947-.319c-.168-.498-.494-1.756-.002-2.826.038.002.073.015.11.015zm4.797 9.429a.497.497 0 0 0-.531-.467 1.825 1.825 0 0 1-1.947-1.703.509.509 0 0 0-.533-.465.502.502 0 0 0-.465.533c.041.59.266 1.122.608 1.555-.804.946-1.857 1.215-2.444 1.284-.519.062-.973.009-1.498-.053-.481-.055-1.025-.118-1.698-.098l-.005.001c-.02-.286-.088-.703-.305-1.05a.501.501 0 0 0-.847.531c.134.215.159.558.159.725-.504.181-.94.447-1.334.704-.704.458-1.259.82-2.094.632-.756-.173-1.513-.208-2.155-.118-.1-.251-.258-.551-.502-.782a.5.5 0 0 0-.687.727c.086.081.154.199.209.317-1.103.454-1.656 1.213-1.682 1.25a.499.499 0 0 0 .407.788.502.502 0 0 0 .406-.205c.005-.008.554-.743 1.637-1.04.56-.154 1.363-.141 2.146.037.219.05.422.067.619.07.093.218.129.477.134.573a.501.501 0 0 0 .499.472l.027-.001a.5.5 0 0 0 .473-.523 3.023 3.023 0 0 0-.13-.686c.461-.167.862-.428 1.239-.673.572-.373 1.113-.726 1.82-.749.592-.021 1.08.036 1.551.091.474.055.94.091 1.454.061.091.253.084.591.07.704a.503.503 0 0 0 .497.563.5.5 0 0 0 .495-.435 2.883 2.883 0 0 0-.059-.981 4.67 4.67 0 0 0 2.345-1.471 2.807 2.807 0 0 0 1.656.413.499.499 0 0 0 .465-.531z\"/><\/g><\/svg>",
+"space":"<svg viewBox=\"0 0 36 36\"><circle cx=\"18\" cy=\"18\" r=\"10.694\" fill=\"#FFCC4D\"/><path fill=\"#F4900C\" d=\"M10.229 22.751c-.985.067-1.689-.308-2.203-.917.214.557.487 1.081.788 1.588.771.289 1.591.41 2.54-.272-.463-.227-.88-.415-1.125-.399zM23.086 8.608c.045.328-.187.5-.75.363-.955-.232-1.793.776-2.274 1.619-.947 1.657-4.854 3.524-4.857 2.087-.001-.679-3.452.843-3.893.161-.417-.644-1.663-.396-1.921-1.168a10.655 10.655 0 0 0-2.04 5.422c.377.718.864 1.282 1.352 1.526.66.33 3.726 1.528 4.174.763.747-1.276 5.229-.373 5.122-1.044-.205-1.285 2.427-.23 3.373-1.886.482-.843 1.533-1.49 2.489-1.258 1.116.271 2.493-1.643 2.389-3.996a10.703 10.703 0 0 0-3.164-2.589zm3.181 16.175c-.338.166-.671.293-.975.326-2.248.243-2.734 2.005-4.242 1.703-.777-.156-1.837 1.214-3.05 1.297a21.91 21.91 0 0 0-2.386.308 10.72 10.72 0 0 0 2.386.277c3.331 0 6.305-1.523 8.267-3.911z\"/><path fill=\"#E85E00\" d=\"M23.225 8.674a10.695 10.695 0 0 1 2.554 2.003c2.491-.157 4.01.429 3.883 1.777-.066.705-.585 1.542-1.431 2.435-2.108 2.221-6.309 4.796-11.07 6.602-3.309 1.255-6.258 1.9-8.366 1.934-2.145.035-3.418-.563-3.302-1.803.076-.815.752-1.806 1.852-2.857-.019-.255-.039-.507-.039-.765 0-.848.109-1.669.296-2.461C3.3 18.522.5 21.807.5 24.369c0 3.487 5.162 4.558 12.275 2.957A42.734 42.734 0 0 0 18 25.777c3.9-1.419 7.489-3.3 10.399-5.317 4.301-2.983 7.101-6.268 7.101-8.83 0-3.486-5.162-4.558-12.275-2.956z\"/><path fill=\"#F4900C\" d=\"M6.356 18.051a11.319 11.319 0 0 0-1.88 2.382c-.49.852-.907 1.811-.844 2.671.035.856.682 1.366 1.558 1.602.874.227 1.845.287 2.834.229a25.311 25.311 0 0 0 5.841-.965c1.924-.505 3.791-1.225 5.615-2.036a42.592 42.592 0 0 0 10.132-6.382c.368-.333.771-.649 1.124-.986.333-.337.647-.713.91-1.097.522-.768.826-1.667.335-2.352-.49-.696-1.495-1.075-2.453-1.271-.981-.187-2.01-.23-3.03-.111.992-.265 2.037-.395 3.088-.316 1.03.092 2.172.3 3.008 1.221.41.457.599 1.145.524 1.746-.057.611-.293 1.15-.563 1.635-.278.485-.59.925-.945 1.348-.352.404-.709.777-1.072 1.163-2.932 2.994-6.44 5.414-10.261 7.159-3.816 1.72-7.974 2.911-12.261 2.754-1.056-.04-2.157-.133-3.236-.548-.534-.209-1.082-.517-1.5-1.016a2.485 2.485 0 0 1-.589-1.774c.098-1.213.704-2.152 1.349-2.976a9.75 9.75 0 0 1 2.316-2.08z\"/><\/svg>",
+"animals":"<svg viewBox=\"0 0 36 36\"><path fill=\"#662113\" d=\"M32.325 10.958s2.315.024 3.511 1.177c-.336-4.971-2.104-8.249-5.944-10.13-3.141-1.119-6.066 1.453-6.066 1.453s.862-1.99 2.19-2.746C23.789.236 21.146 0 18 0c-3.136 0-5.785.227-8.006.701 1.341.745 2.215 2.758 2.215 2.758S9.194.803 6 2.053C2.221 3.949.481 7.223.158 12.174c1.183-1.19 3.55-1.215 3.55-1.215S-.105 13.267.282 16.614c.387 2.947 1.394 5.967 2.879 8.722C3.039 22.15 5.917 20 5.917 20s-2.492 5.96-.581 8.738c1.935 2.542 4.313 4.641 6.976 5.916-.955-1.645-.136-3.044-.103-2.945.042.125.459 3.112 2.137 3.743 1.178.356 2.4.548 3.654.548 1.292 0 2.55-.207 3.761-.583 1.614-.691 2.024-3.585 2.064-3.708.032-.098.843 1.287-.09 2.921 2.706-1.309 5.118-3.463 7.064-6.073 1.699-2.846-.683-8.557-.683-8.557s2.85 2.13 2.757 5.288c1.556-2.906 2.585-6.104 2.911-9.2-.035-3.061-3.459-5.13-3.459-5.13z\"/><path fill=\"#FFCC4D\" d=\"M13.859 9.495c.596 2.392.16 4.422-2.231 5.017-2.392.596-6.363.087-6.958-2.304-.596-2.392.469-5.39 1.81-5.724 1.341-.334 6.784.62 7.379 3.011zm9.104 18.432a4.964 4.964 0 1 1-9.927-.001 4.964 4.964 0 0 1 9.927.001z\"/><path fill=\"#DD2E44\" d=\"M21.309 27.927a3.309 3.309 0 1 1-6.618 0 3.309 3.309 0 0 1 6.618 0z\"/><path fill=\"#E6AAAA\" d=\"M11.052 8.997a2.976 2.976 0 0 1-.946 4.1c-1.394.871-2.608.797-3.479-.596-.871-1.394-.186-4.131.324-4.45.51-.319 3.23-.448 4.101.946z\"/><path fill=\"#FFCC4D\" d=\"M22.141 9.495c-.596 2.392-.159 4.422 2.232 5.017 2.392.596 6.363.087 6.959-2.304.596-2.392-.47-5.39-1.811-5.724-1.342-.334-6.786.62-7.38 3.011z\"/><path fill=\"#E6AAAA\" d=\"M24.948 8.997a2.976 2.976 0 0 0 .945 4.1c1.394.871 2.608.797 3.479-.596.871-1.394.185-4.131-.324-4.45-.51-.319-3.229-.448-4.1.946z\"/><path fill=\"#FFCC4D\" d=\"M18 7.125h-.002C5.167 7.126 7.125 12.083 8.5 18.667 9.875 25.25 10.384 27 10.384 27h15.228s.51-1.75 1.885-8.333C28.872 12.083 30.829 7.126 18 7.125z\"/><path fill=\"#272B2B\" d=\"M12 16s0-1.5 1.5-1.5S15 16 15 16v1.5s0 1.5-1.5 1.5-1.5-1.5-1.5-1.5V16zm9 0s0-1.5 1.5-1.5S24 16 24 16v1.5s0 1.5-1.5 1.5-1.5-1.5-1.5-1.5V16z\"/><path fill=\"#FFE8B6\" d=\"M20.168 21.521c-1.598 0-1.385.848-2.168 2.113-.783-1.266-.571-2.113-2.168-2.113-6.865 0-6.837.375-6.865 2.828-.058 4.986 2.802 6.132 5.257 6.06 1.597-.048 2.994-.88 3.777-2.131.783 1.251 2.179 2.083 3.776 2.131 2.455.072 5.315-1.073 5.257-6.06-.029-2.453-.001-2.828-6.866-2.828z\"/><path fill=\"#272B2B\" d=\"M14.582 21.411c-1.14.233 2.279 4.431 3.418 4.431s4.559-4.198 3.419-4.431c-1.14-.232-5.698-.232-6.837 0z\"/><circle cx=\"11.5\" cy=\"24.5\" r=\".5\" fill=\"#D99E82\"/><circle cx=\"10.5\" cy=\"26.5\" r=\".5\" fill=\"#D99E82\"/><circle cx=\"12.5\" cy=\"27.5\" r=\".5\" fill=\"#D99E82\"/><circle cx=\"24.5\" cy=\"24.5\" r=\".5\" fill=\"#D99E82\"/><circle cx=\"25.5\" cy=\"26.5\" r=\".5\" fill=\"#D99E82\"/><circle cx=\"23.5\" cy=\"27.5\" r=\".5\" fill=\"#D99E82\"/><\/svg>",
+"tech":"<svg viewBox=\"0 0 36 36\"><path fill=\"#CCD6DD\" d=\"M34 29.096c-.417-.963-.896-2.008-2-2.008h-1c1.104 0 2-.899 2-2.008V8.008A2.004 2.004 0 0 0 31 6H5c-1.104 0-2 .899-2 2.008V25.08c0 1.109.896 2.008 2 2.008H4c-1.104 0-1.667 1.004-2 2.008l-2 4.895C0 35.101.896 36 2 36h32c1.104 0 2-.899 2-2.008l-2-4.896z\"/><path fill=\"#9AAAB4\" d=\"m.008 34.075.006.057.17.692A1.998 1.998 0 0 0 2 36h32a2 2 0 0 0 1.992-1.925H.008z\"/><path fill=\"#5DADEC\" d=\"M31 24.075c0 .555-.447 1.004-1 1.004H6c-.552 0-1-.449-1-1.004V9.013c0-.555.448-1.004 1-1.004h24c.553 0 1 .45 1 1.004v15.062z\"/><path fill=\"#AEBBC1\" d=\"m32.906 31.042-.76-2.175c-.239-.46-.635-.837-1.188-.837H5.11c-.552 0-.906.408-1.156 1.036l-.688 1.977c-.219.596.448 1.004 1 1.004h7.578s.937-.047 1.103-.608c.192-.648.415-1.624.463-1.796.074-.264.388-.531.856-.531h8.578c.5 0 .746.253.811.566.042.204.312 1.141.438 1.782.111.571 1.221.586 1.221.586h6.594c.551 0 1.217-.471.998-1.004z\"/><path fill=\"#9AAAB4\" d=\"M22.375 33.113h-7.781c-.375 0-.538-.343-.484-.675.054-.331.359-1.793.383-1.963.023-.171.274-.375.524-.375h7.015c.297 0 .49.163.55.489.059.327.302 1.641.321 1.941.019.301-.169.583-.528.583z\"/><\/svg>",
+"math":"<svg viewBox=\"0 0 36 36\"><path fill=\"#CCD6DD\" d=\"M3 16v-2h30v2zm0 7v-2h30v2zm0 7v-2h30v2zM3 9V7h30v2z\"/><path fill=\"#D5AB88\" d=\"M35 33V1a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1H4a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v32h34zM4 4h28v29H4V4z\"/><path fill=\"#3B94D9\" d=\"M19 5.5A1.5 1.5 0 0 0 17.5 7a1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0-3 0v2a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 3 0V7A1.5 1.5 0 0 0 19 5.5z\"/><path fill=\"#BE1931\" d=\"M19 12.5a1.5 1.5 0 0 0-1.5 1.5 1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0-3 0v2a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 3 0v-2a1.5 1.5 0 0 0-1.5-1.5z\"/><path fill=\"#5C913B\" d=\"M19 19.5a1.5 1.5 0 0 0-1.5 1.5 1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0-3 0v2a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 3 0v-2a1.5 1.5 0 0 0-1.5-1.5z\"/><path fill=\"#FFAC33\" d=\"M19 26.5a1.5 1.5 0 0 0-1.5 1.5 1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0-3 0v2a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 3 0v-2a1.5 1.5 0 0 0-1.5-1.5z\"/><path fill=\"#3B94D9\" d=\"M29 10.5A1.5 1.5 0 0 1 27.5 9V7a1.5 1.5 0 1 1 3 0v2a1.5 1.5 0 0 1-1.5 1.5z\"/><path fill=\"#BE1931\" d=\"M29 17.5a1.5 1.5 0 0 1-1.5-1.5v-2a1.5 1.5 0 1 1 3 0v2a1.5 1.5 0 0 1-1.5 1.5z\"/><path fill=\"#5C913B\" d=\"M29 24.5a1.5 1.5 0 0 1-1.5-1.5v-2a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1-1.5 1.5z\"/><path fill=\"#FFAC33\" d=\"M29 31.5a1.5 1.5 0 0 1-1.5-1.5v-2a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1-1.5 1.5z\"/><path fill=\"#BF6952\" d=\"M35 33H1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1h34a1 1 0 0 0 1-1v-1a1 1 0 0 0-1-1z\"/><\/svg>",
+"football":"<svg viewBox=\"0 0 36 36\"><circle cx=\"18\" cy=\"18\" r=\"18\" fill=\"#F5F8FA\"/><path fill=\"#CCD6DD\" d=\"M18 11a1 1 0 0 1-1-1V3a1 1 0 0 1 2 0v7a1 1 0 0 1-1 1zm-6.583 4.5a.99.99 0 0 1-.302-.047l-8.041-2.542a1 1 0 1 1 .603-1.907l8.042 2.542a1 1 0 0 1-.302 1.954zm13.625-.291a1.001 1.001 0 0 1-.278-1.961l6.75-1.958a1 1 0 0 1 .556 1.921l-6.75 1.958a.989.989 0 0 1-.278.04zm2.001 14.958a1 1 0 0 1-.803-.403l-5.459-7.333a1 1 0 1 1 1.604-1.194l5.459 7.333a1 1 0 0 1-.801 1.597zm-18.294-.083a1 1 0 0 1-.82-1.571l5.125-7.375a1 1 0 1 1 1.642 1.141l-5.125 7.375a.996.996 0 0 1-.822.43zM3.5 27.062c-.44 0-.844-.293-.965-.738L.347 18.262a1 1 0 1 1 1.931-.523l2.188 8.062a.998.998 0 0 1-.966 1.261zM22 34h-9a1 1 0 1 1 0-2h9a1 1 0 1 1 0 2zm10.126-6.875a.999.999 0 0 1-.971-1.239l2.125-8.625a1 1 0 1 1 1.941.479l-2.125 8.625c-.113.455-.521.76-.97.76zM30.312 7.688a.998.998 0 0 1-.5-.134L22.25 3.179a1 1 0 0 1-.364-1.367.998.998 0 0 1 1.366-.365l7.562 4.375a1 1 0 0 1-.502 1.866zm-24.811 0a1 1 0 0 1-.584-1.813l6.188-4.438a1.001 1.001 0 0 1 1.167 1.625L6.083 7.5a1 1 0 0 1-.582.188z\"/><path fill=\"#31373D\" d=\"m25.493 13.516-7.208-5.083a1.002 1.002 0 0 0-1.161.006l-7.167 5.167a1 1 0 0 0-.375 1.091l2.5 8.583a1 1 0 0 0 .96.72H22a1 1 0 0 0 .948-.681l2.917-8.667a1 1 0 0 0-.372-1.136zM1.292 19.542a1 1 0 0 0 .872-.51l3.375-6a1 1 0 0 0 .108-.291L6.98 6.2A.999.999 0 0 0 6 5h-.428C2.145 8.277 0 12.884 0 18c0 .266.028.525.04.788l.602.514c.182.156.413.24.65.24zm9.325-16.547a.748.748 0 0 0 .553.412l6.375 1.042a.823.823 0 0 0 .243 0l6.084-1a.748.748 0 0 0 .613-.889l-.292-1.443A17.912 17.912 0 0 0 18 0c-2.425 0-4.734.486-6.845 1.356l-.521.95a.752.752 0 0 0-.017.689zm20.517 2.724-1.504-.095a.758.758 0 0 0-.609.249.741.741 0 0 0-.175.63l1.167 6.198a.666.666 0 0 0 .093.224c1.492 2.504 3.152 5.301 3.381 5.782.024.084.062.079.114.151.14.195.372.142.612.142h.007c.198 0 .323.094 1.768-.753.001-.083.012-.164.012-.247 0-4.753-1.856-9.064-4.866-12.281zM14.541 33.376a.755.755 0 0 0-.191-.544l-4.5-5a.746.746 0 0 0-.211-.163c-5.885-3.069-5.994-3.105-6.066-3.13a.8.8 0 0 0-.242-.039c-.537 0-.695.065-1.185 2.024a18.044 18.044 0 0 0 10.644 8.703l1.5-1.333a.753.753 0 0 0 .251-.518zm17.833-8.567a.747.747 0 0 0-.592.005l-6.083 2.667a.738.738 0 0 0-.274.205l-4.25 5.083a.752.752 0 0 0 .1 1.062c.683.559 1.261 1.03 1.767 1.44a18.017 18.017 0 0 0 10.454-8.146l-.712-1.889a.749.749 0 0 0-.41-.427z\"/><\/svg>",
+"sports":"<svg viewBox=\"0 0 36 36\"><path fill=\"#55ACEE\" d=\"m18 8-7-8H0l14 17 11.521-4.75z\"/><path fill=\"#3B88C3\" d=\"m25 0-7 8 5.39 7.312 1.227-1.489L36 0z\"/><path fill=\"#FFAC33\" d=\"M23.26 16.026c.08-.217.131-.448.131-.693a2 2 0 0 0-2-2h-6.667a2 2 0 0 0-2 2c0 .245.05.476.131.693-3.258 1.826-5.464 5.307-5.464 9.307C7.391 31.224 12.166 36 18.058 36c5.891 0 10.667-4.776 10.667-10.667-.001-4-2.206-7.481-5.465-9.307z\"/><circle cx=\"18.058\" cy=\"25.333\" r=\"8\" fill=\"#FFD983\"/><path fill=\"#FFAC33\" d=\"M21.278 30.634a.699.699 0 0 1-.406-.131L18 28.444l-2.871 2.059a.697.697 0 0 1-1.071-.777l1.071-3.456-2.845-2.005a.698.698 0 0 1 .409-1.259l3.524-.005 1.122-3.37a.697.697 0 0 1 1.324 0l1.103 3.37 3.542.005a.697.697 0 0 1 .409 1.259l-2.846 2.005 1.071 3.456a.695.695 0 0 1-.664.908z\"/><\/svg>",
+"cars":"<svg viewBox=\"0 0 36 36\"><path fill=\"#414042\" d=\"M30 23h3l2-6h-3z\"/><path fill=\"#F4900C\" d=\"M29 19s-3-4-4-4h-9l-6 5-6.081 1.77c-.62.217-1.45.636-1.56 1.23L0 33c-.125.646.448 1 1 1h34a1 1 0 0 0 1-1V21c0-2-7-2-7-2z\"/><path fill=\"#3B88C3\" d=\"M16.094 20 11 34h12l5-14z\"/><circle cx=\"8\" cy=\"31\" r=\"4\" fill=\"#292F33\"/><circle cx=\"8\" cy=\"31\" r=\"2\" fill=\"#58595B\"/><circle cx=\"29\" cy=\"31\" r=\"4\" fill=\"#292F33\"/><circle cx=\"29\" cy=\"31\" r=\"2\" fill=\"#58595B\"/><circle cx=\"19.5\" cy=\"26.5\" r=\"3.5\" fill=\"#FFF\"/><path fill=\"#231F20\" d=\"M21.055 25.242c0 .441-.19.826-.574 1.072.504.23.854.699.854 1.254 0 .84-.769 1.547-1.764 1.547-1.037 0-1.682-.764-1.682-1.316 0-.273.287-.469.539-.469.477 0 .364.818 1.156.818a.647.647 0 0 0 .658-.65c0-.98-1.191-.26-1.191-1.086 0-.734.995-.238.995-1.016 0-.266-.188-.469-.505-.469-.665 0-.574.686-1.05.686-.288 0-.456-.258-.456-.518 0-.547.75-1.135 1.527-1.135 1.009.001 1.493.737 1.493 1.282z\"/><path fill=\"#F4900C\" d=\"m30 18 1-1 5-1v2z\"/><path fill=\"#88C9F9\" d=\"M17 16h8v4H12z\"/><path fill=\"#FFCC4D\" d=\"M6 24a1 1 0 0 1-1 1H3a1 1 0 1 1 0-2h2a1 1 0 0 1 1 1z\"/><path fill=\"#DD2E44\" d=\"M36 22h-1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1h1v-3z\"/><\/svg>",
+"food":"<svg viewBox=\"0 0 36 36\"><path fill=\"#292F33\" d=\"M2.488 33.514c2.41 2.41 5.103 3.627 7.688 1.042 1.835-1.835 1.368-5.277-1.043-7.689-2.411-2.41-5.852-2.877-7.688-1.042-2.585 2.585-1.368 5.277 1.043 7.689zm6.553-6.554c1.808 1.808 2.158 4.39.782 5.767-1.938 1.938-3.958 1.025-5.767-.783-1.809-1.807-2.721-3.826-.782-5.766 1.376-1.376 3.958-1.026 5.767.782zM33.513 2.487c-2.41-2.411-5.102-3.627-7.688-1.042-1.835 1.835-1.368 5.277 1.043 7.688 2.411 2.411 5.851 2.878 7.688 1.042 2.585-2.585 1.368-5.278-1.043-7.688zM26.96 9.04c-1.808-1.808-2.158-4.389-.782-5.766 1.938-1.938 3.958-1.026 5.767.782 1.809 1.808 2.721 3.827.782 5.766-1.376 1.376-3.958 1.026-5.767-.782z\"/><circle cx=\"18\" cy=\"18\" r=\"17\" fill=\"#292F33\"/><path fill=\"#FFAC33\" d=\"M31.6 18c0 7.511-6.089 13.6-13.6 13.6-7.511 0-13.6-6.089-13.6-13.6 0-7.511 6.089-13.6 13.6-13.6 7.511 0 13.6 6.089 13.6 13.6z\"/><path fill=\"#FFE8B6\" d=\"m19.445 10.665-2.539-2.539a1.121 1.121 0 0 0-1.655-1.511c-.27.27-.372.643-.311.991a1.124 1.124 0 0 0-.991 1.902c.415.415 1.07.433 1.511.064l2.539 2.538 1.446-1.445z\"/><path fill=\"#C1694F\" d=\"M27.669 20.336c.723-.723 2.551-3.826.021-6.356-1.763-1.763-3.184-1.662-5.827-2.317-1.084-.362-2.498-1.665-2.859-2.026-.362.361-.235 1.683-.235 1.683s-1.575.128-1.937.489c.361.361 2.041 1.95 2.335 2.695.79 2.508.7 3.784 2.464 5.546 2.891 2.891 5.316 1.009 6.038.286z\"/><path fill=\"#77B255\" d=\"M9.333 16.5c0 1.933 3.099 3.5 1.167 3.5a3.5 3.5 0 1 1 0-7c1.933 0-1.167 1.567-1.167 3.5zm8.685 9.49c1.599.771 4.136-1.167 3.364.433a3.217 3.217 0 1 1-5.794-2.798c.772-1.6.831 1.593 2.43 2.365z\"/><circle cx=\"15\" cy=\"17\" r=\"2\" fill=\"#F4900C\"/><circle cx=\"24\" cy=\"24\" r=\"1\" fill=\"#F4900C\"/><circle cx=\"11\" cy=\"23\" r=\"1\" fill=\"#F4900C\"/><\/svg>",
+"movies":"<svg viewBox=\"0 0 36 36\"><path fill=\"#3F7123\" d=\"M35.845 32c0 2.2-1.8 4-4 4h-26c-2.2 0-4-1.8-4-4V19c0-2.2 1.8-4 4-4h26c2.2 0 4 1.8 4 4v13z\"/><path fill=\"#3F7123\" d=\"M1.845 15h34v6h-34z\"/><path fill=\"#CCD6DD\" d=\"M1.845 15h34v7h-34z\"/><path fill=\"#292F33\" d=\"M1.845 15h4l-4 7v-7zm11 0-4 7h7l4-7h-7zm14 0-4 7h7l4-7h-7z\"/><path fill=\"#CCD6DD\" d=\"M.155 8.207 33.148 0l1.69 6.792L1.845 15z\"/><path fill=\"#292F33\" d=\"m.155 8.207 5.572 5.827L1.845 15 .155 8.207zm19.158 2.448-5.572-5.828-6.793 1.69 5.572 5.828 6.793-1.69zm13.586-3.38-5.572-5.828-6.793 1.69 5.572 5.827 6.793-1.689z\"/><\/svg>",
+"games":"<svg viewBox=\"0 0 36 36\"><path fill=\"#31373D\" d=\"m2.13 14.856-.004-.002S.075 27.271.075 29.061c0 1.824 1.343 3.302 3 3.302.68 0 1.3-.258 1.803-.678l10.166-8.938L2.13 14.856zm31.69 0 .004-.002s2.051 12.417 2.051 14.207c0 1.824-1.343 3.302-3 3.302-.68 0-1.3-.258-1.803-.678l-10.166-8.938 12.914-7.891z\"/><g fill=\"#14171A\"><circle cx=\"25.975\" cy=\"15.551\" r=\"8.5\"/><circle cx=\"9.975\" cy=\"15.551\" r=\"8.5\"/><path d=\"M9.975 7.051h16v16.87h-16z\"/><\/g><circle cx=\"13.075\" cy=\"23.301\" r=\"5\" fill=\"#14171A\"/><circle cx=\"22.875\" cy=\"23.301\" r=\"5\" fill=\"#14171A\"/><circle cx=\"22.875\" cy=\"23.301\" r=\"3\" fill=\"#67757F\"/><circle cx=\"13.075\" cy=\"23.301\" r=\"3\" fill=\"#67757F\"/><circle cx=\"25.735\" cy=\"11.133\" r=\"1.603\" fill=\"#FFCC4D\"/><circle cx=\"25.735\" cy=\"17.607\" r=\"1.603\" fill=\"#77B255\"/><circle cx=\"22.498\" cy=\"14.37\" r=\"1.603\" fill=\"#50A5E6\"/><circle cx=\"28.972\" cy=\"14.37\" r=\"1.603\" fill=\"#DD2E44\"/><path fill=\"#8899A6\" d=\"M11.148 12.514v-2.168a.505.505 0 0 0-.505-.505H9.085a.505.505 0 0 0-.505.505v2.168l1.284 1.285 1.284-1.285zm-2.569 3.63v2.168c0 .279.226.505.505.505h1.558a.505.505 0 0 0 .505-.505v-2.168l-1.284-1.285-1.284 1.285zm5.269-3.1H11.68l-1.285 1.285 1.285 1.285h2.168a.506.506 0 0 0 .505-.505V13.55a.506.506 0 0 0-.505-.506zm-5.799 0H5.88a.506.506 0 0 0-.505.505v1.558c0 .279.226.505.505.505h2.168l1.285-1.285-1.284-1.283z\"/><\/svg>",
+"flags":"<svg viewBox=\"0 0 36 36\"><path fill=\"#66757F\" d=\"M13 34s0 2-2 2-2-2-2-2V2s0-2 2-2 2 2 2 2v32z\"/><path fill=\"#DD2E44\" d=\"M11 4c0-2.2 1.636-3.25 3.636-2.333l16.727 7.667c2 .917 2 2.417 0 3.333l-16.727 7.667C12.636 21.25 11 20.2 11 18V4z\"/><\/svg>",
+"anime":"<svg viewBox=\"0 0 36 36\"><path fill=\"#E8EAEB\" d=\"M33.73 18.187c-.491 1.981-1.376 2.514-3.356 2.022L18.72 17.322l3.332-13.448 11.655 2.888c1.979.491 2.515 1.376 2.023 3.356l-2 8.069z\"/><path fill=\"#66757F\" d=\"M14.1 34.383a.923.923 0 0 1-.897-1.144L20.811 2.32a.923.923 0 1 1 1.793.442L14.996 33.68a.924.924 0 0 1-.896.703z\"/><path fill=\"#BE1931\" d=\"M30.248 13.042a3.232 3.232 0 1 1-6.275-1.555 3.232 3.232 0 0 1 6.275 1.555z\"/><path fill=\"#E8EAEB\" d=\"M2.27 18.187c.491 1.981 1.375 2.514 3.356 2.022l11.655-2.887-3.333-13.448L2.293 6.762C.313 7.253-.221 8.138.27 10.118l2 8.069z\"/><path fill=\"#66757F\" d=\"M21.9 34.383a.924.924 0 0 1-.896-.703L13.396 2.762a.924.924 0 0 1 1.794-.442l7.607 30.918a.923.923 0 0 1-.897 1.145z\"/><path fill=\"#BE1931\" d=\"M5.752 13.042a3.233 3.233 0 1 0 6.276-1.556 3.233 3.233 0 0 0-6.276 1.556z\"/><\/svg>",
+"oldtoons":"<svg viewBox=\"0 0 36 36\"><path fill=\"#31373D\" d=\"M35 31s0 4-4 4H5c-4 0-4-4-4-4V12c0-4 4-4 4-4h26s4 0 4 4v19z\"/><path fill=\"#31373D\" d=\"M21.303 10.389a.999.999 0 1 1-1.414 1.414l-9.192-9.192a.999.999 0 1 1 1.414-1.414l9.192 9.192z\"/><path fill=\"#31373D\" d=\"M14.697 10.389a.999.999 0 1 0 1.414 1.414l9.192-9.192a.999.999 0 1 0-1.414-1.414l-9.192 9.192z\"/><path fill=\"#55ACEE\" d=\"M18 11c8 0 10 1 11 2s2 3 2 8-1 7-2 8-3 2-11 2-10-1-11-2-2-3-2-8 1-7 2-8 3-2 11-2z\"/><circle cx=\"31.5\" cy=\"31.5\" r=\"1.5\" fill=\"#66757F\"/><circle cx=\"4.5\" cy=\"31.5\" r=\"1.5\" fill=\"#66757F\"/><\/svg>",
+"series":"<svg viewBox=\"0 0 36 36\"><path fill=\"#E1E8ED\" d=\"M31.301 11H4.668a3 3 0 1 0 0 6c.182 0 .357-.023.53-.053L5.182 17l.637 14.004C5.918 33.202 7.8 35 10 35h16c2.2 0 4.082-1.798 4.182-3.996L30.818 17l-.015-.05c.163.027.327.05.498.05a3 3 0 1 0 0-6z\"/><path fill=\"#DA2F47\" d=\"M28.668 17v16.989c.863-.734 1.444-1.796 1.492-2.986L30.84 17h-2.172zm-6 0h3v18h-3zm-6 18V17h3v18zm-6-18h3v18h-3zM5.16 17l.68 14.003c.054 1.342.776 2.528 1.828 3.254V17H5.16z\"/><path fill=\"#99AAB5\" d=\"m5.16 17 .097 2h25.485l.098-2z\" opacity=\".6\"/><path fill=\"#FFD983\" d=\"M30.929 11.07c.043-.184.071-.373.071-.57 0-.674-.27-1.284-.704-1.733.422-.266.704-.732.704-1.267a1.5 1.5 0 0 0-2.058-1.39 1.494 1.494 0 0 0-1.052-1.052A1.5 1.5 0 0 0 26.5 3c-.191 0-.372.039-.54.104a2.495 2.495 0 1 0-4.897.94c-.64.113-1.19.469-1.563.969A2.49 2.49 0 0 0 17.5 4 2.5 2.5 0 0 0 15 6.5l.001.012a2.463 2.463 0 0 0-1.047-.466A2.496 2.496 0 0 0 11.5 4a2.496 2.496 0 0 0-2.455 2.055A3.495 3.495 0 0 0 8.5 6 3.5 3.5 0 0 0 5 9.5c0 .545.135 1.054.357 1.514A1.495 1.495 0 0 0 5.5 14h25a1.495 1.495 0 0 0 .429-2.93z\"/><g fill=\"#FFAC33\"><circle cx=\"28\" cy=\"8\" r=\"1\"/><circle cx=\"24.5\" cy=\"5.5\" r=\"1.5\"/><circle cx=\"12\" cy=\"7\" r=\"1\"/><path d=\"M31 12.5a1.497 1.497 0 0 0-2.914-.483C28.057 12.015 28.031 12 28 12a1 1 0 0 0-1 1h3.908c.056-.157.092-.324.092-.5zM9.5 12c.198 0 .385.04.558.11A1.496 1.496 0 0 1 13 12.5c0 .176-.036.343-.092.5h4.184a1.483 1.483 0 0 1-.092-.5 1.5 1.5 0 0 1 1.5-1.5c.237 0 .459.06.658.158A1.485 1.485 0 0 1 19 10.5a1.5 1.5 0 1 1 2.89.558c.638.172 1.11.749 1.11 1.442 0 .176-.036.343-.092.5h2.968l-.566-.5c.42-.367.69-.899.69-1.5a2 2 0 0 0-2-2 1.98 1.98 0 0 0-1.03.294c.015-.097.03-.193.03-.294a1.997 1.997 0 0 0-3.816-.828A1.488 1.488 0 0 0 18.5 8a1.5 1.5 0 0 0-1.39 2.058c-.638.173-1.11.75-1.11 1.442 0 .198.04.385.11.558a1.49 1.49 0 0 0-.61.332 1.487 1.487 0 0 0-1-.39c-.237 0-.459.06-.659.159.099-.2.159-.422.159-.659a1.5 1.5 0 0 0-2.058-1.39 1.496 1.496 0 1 0-2.832.948 1.49 1.49 0 0 0-.61.332 1.487 1.487 0 0 0-1-.39A1.5 1.5 0 0 0 6 12.5c0 .176.036.343.092.5h2c.207-.581.756-1 1.408-1z\"/><\/g><path fill=\"#FFF\" d=\"M4 13v1a1 1 0 0 0 1 1h26a1 1 0 0 0 1-1v-1H4z\"/><\/svg>",
+"disney":"<svg viewBox=\"0 0 36 36\"><path fill=\"#292F33\" d=\"M3.651 29.852 29.926 3.576c.391-.391 2.888 2.107 2.497 2.497L6.148 32.349c-.39.391-2.888-2.107-2.497-2.497z\"/><path fill=\"#66757F\" d=\"M30.442 4.051 4.146 30.347l.883.883L31.325 4.934z\"/><path fill=\"#E1E8ED\" d=\"m34.546 2.537-.412-.412-.671-.671a.967.967 0 0 0-.255-.169.988.988 0 0 0-1.159.169l-2.102 2.102.495.495.883.883 1.119 1.119 2.102-2.102a.999.999 0 0 0 0-1.414zM5.029 31.23l-.883-.883-.495-.495-2.209 2.208a.988.988 0 0 0-.169 1.159c.046.09.094.18.169.255l.671.671.412.412a.999.999 0 0 0 1.414 0l2.208-2.208-1.118-1.119z\"/><path fill=\"#F5F8FA\" d=\"m31.325 4.934 2.809-2.809-.671-.671a.967.967 0 0 0-.255-.169l-2.767 2.767.884.882zM4.146 30.347 1.273 33.22c.046.09.094.18.169.255l.671.671 2.916-2.916-.883-.883z\"/><path fill=\"#FFAC33\" d=\"m28.897 14.913 1.542-.571.6-2.2a.667.667 0 0 1 1.287 0l.6 2.2 1.542.571a.665.665 0 0 1 0 1.25l-1.534.568-.605 2.415a.667.667 0 0 1-1.293 0l-.605-2.415-1.534-.568a.665.665 0 0 1 0-1.25M11.961 5.285l2.61-.966.966-2.61a1.103 1.103 0 0 1 2.07 0l.966 2.61 2.609.966a1.103 1.103 0 0 1 0 2.07l-2.609.966-.966 2.61a1.105 1.105 0 0 1-2.07 0l-.966-2.61-2.61-.966a1.104 1.104 0 0 1 0-2.07M24.13 20.772l1.383-.512.512-1.382a.585.585 0 0 1 1.096 0l.512 1.382 1.382.512a.584.584 0 0 1 0 1.096l-1.382.512-.512 1.382a.585.585 0 0 1-1.096 0l-.512-1.382-1.383-.512a.585.585 0 0 1 0-1.096\"/><\/svg>",
+"heroes":"<svg viewBox=\"0 0 36 36\"><path fill=\"#A0041E\" d=\"M17.992 36h17s-.067-3.204-1.554-5.579c-3.91-6.242-15.446.579-15.446.579v5z\"/><path fill=\"#A0041E\" d=\"M18 36H1s.067-3.204 1.554-5.579C6.465 24.179 18 31 18 31v5z\"/><path fill=\"#55ACEE\" d=\"M27.992 29H8c-3 0-4.952 3.5-4 7h27.992c.953-3.5-1-7-4-7z\"/><path fill=\"#FFDC5D\" d=\"M14.269 30.041c1.466 1.065 2.964.98 3.672.98s2.194.085 3.66-.98v-5.664h-7.332v5.664z\"/><path fill=\"#F9CA55\" d=\"M14.264 25.179c1.022 1.155 2.29 1.468 3.668 1.468 1.379 0 2.647-.312 3.67-1.468v-2.936h-7.338v2.936z\"/><path fill=\"#FFAC33\" d=\"M21.69 2.615c-1.904-.616-6.384-.448-7.504 1.008-2.912.056-6.328 2.688-6.776 6.16-.443 3.437.545 5.032.896 7.616.398 2.928 2.044 3.864 3.36 4.256 1.893 2.501 3.906 2.394 7.285 2.394 6.599 0 9.742-4.415 10.02-11.915.168-4.535-2.494-7.971-7.281-9.519z\"/><path fill=\"#FFDC5D\" d=\"M25.464 12.456c-.639-.884-1.456-1.596-3.248-1.848.672.308 1.316 1.372 1.4 1.96.084.588.168 1.064-.364.476-2.131-2.356-4.452-1.428-6.753-2.867-1.607-1.005-2.096-2.117-2.096-2.117s-.196 1.484-2.632 2.996c-.706.438-1.549 1.415-2.016 2.856-.336 1.036-.232 1.96-.232 3.539 0 4.609 3.799 8.485 8.485 8.485s8.485-3.909 8.485-8.485c-.001-2.867-.301-3.987-1.029-4.995z\"/><path fill=\"#C1694F\" d=\"M17.887 23.543c-1.606 0-2.447-.794-2.537-.885a.685.685 0 0 1 .961-.974c.035.032.551.491 1.576.491 1.038 0 1.555-.473 1.576-.492a.688.688 0 0 1 .963.02c.26.269.26.691-.004.955-.09.091-.93.885-2.535.885\"/><path fill=\"#269\" d=\"M24.523 13c-2.796 0-4.66.857-6.523.857S14.272 13 11.477 13c-2.796 0-.932 4.903 0 5.76s4.66-.857 6.523-.857 5.591 1.714 6.523.857 2.796-5.76 0-5.76z\"/><path fill=\"#88C9F9\" d=\"M14.5 17.269a.85.85 0 0 1-.846-.847v-.845c0-.465.381-.846.846-.846a.85.85 0 0 1 .847.846v.845a.85.85 0 0 1-.847.847m7 0a.85.85 0 0 1-.846-.847v-.845c0-.465.381-.846.846-.846.465 0 .846.381.846.846v.845a.85.85 0 0 1-.846.847\"/><path fill=\"#C1694F\" d=\"M18.777 20.5h-1.69a.424.424 0 0 1-.423-.423v-.153c0-.233.189-.424.423-.424h1.69c.233 0 .424.19.424.424v.153c0 .233-.19.423-.424.423\"/><path fill=\"#DD2E44\" d=\"M24.056 36c-1.211-1.194-3.466-2-6.056-2s-4.845.806-6.056 2h12.112zM18 31.022S13 31 11 32c0 0-1.319-2.978-3.703-3.325-2.955-.43-4.742 1.746-4.742 1.746s.884-1.785 2.915-2.796c1.968-.979 4.038.075 4.038.075s1.2-.739 2.2-.739c1.066 0 2.095.094 2.667.914.719 1.031 2.625 3.147 3.625 3.147z\"/><path fill=\"#DD2E44\" d=\"M17.992 31.022s5-.022 7 .978c0 0 1.319-2.978 3.703-3.325 2.955-.43 4.742 1.746 4.742 1.746s-.884-1.785-2.915-2.796c-1.968-.979-4.038.074-4.038.074s-1.2-.739-2.2-.739c-1.066 0-2.095.094-2.667.914-.718 1.032-2.625 3.148-3.625 3.148z\"/><\/svg>",
+"fantasy":"<svg viewBox=\"0 0 36 36\"><ellipse cx=\"18\" cy=\"19.024\" fill=\"#C63900\" rx=\"15\" ry=\"3.529\"/><path fill=\"#FA743E\" d=\"M26.276 28.276h-16c-2.486 0-4.774 1.443-5.762 3.449-.368-.415-.907-.619-1.514-.619-1.1 0-2 .935-2 1.998V36h31v-1.931c0-3.199-2.411-5.793-5.724-5.793z\"/><path fill=\"#FFDC5D\" d=\"M14 25v3.234c0 .004.011.007.015.011.132.237 3.737 6.739 3.989 6.739.253 0 3.854-6.502 3.985-6.739.004-.004.01-.007.01-.011V25H14z\"/><path fill=\"#F9CA55\" d=\"M14 27.598c1.115 1.259 2.497 1.6 4 1.6 1.502 0 2.884-.342 4-1.6v-3.2h-8v3.2z\"/><path fill=\"#D1D3D4\" d=\"M17.982 13.557c-2.61 0-5.654 3.198-9.115 3.885.143 1.499.597 2.619.802 4.127.337 2.477 1.73 3.27 2.843 3.601 1.602 2.116 3.305 2.026 6.164 2.026 5.483 0 8.14-3.609 8.457-9.747-3.476-.692-6.532-3.892-9.151-3.892z\"/><path fill=\"#FFDC5D\" d=\"M24.315 17.386c-.54-.748-1.232-1.35-2.748-1.564.569.261 1.114 1.161 1.185 1.658.071.498.142.9-.308.403-1.803-1.993-3.767-1.208-5.714-2.426-1.359-.851-1.773-1.791-1.773-1.791s-.166 1.256-2.227 2.535c-.598.371-1.31 1.197-1.706 2.417-.284.877-.196 1.659-.196 2.995 0 3.9 3.214 7.179 7.179 7.179s7.179-3.308 7.179-7.179c-.001-2.426-.255-3.374-.871-4.227z\"/><path fill=\"#C1694F\" d=\"M18.798 23.607h-1.595a.399.399 0 1 1 0-.798h1.595a.399.399 0 1 1 0 .798z\"/><path fill=\"#662113\" d=\"M14.809 20.815a.798.798 0 0 1-.798-.798v-.797a.798.798 0 0 1 1.596 0v.798c0 .44-.357.797-.798.797zm6.382 0a.798.798 0 0 1-.798-.798v-.797a.798.798 0 0 1 1.596 0v.798a.799.799 0 0 1-.798.797z\"/><path fill=\"#C1694F\" d=\"M17.997 26.465c-2.359 0-3.084-.604-3.204-.726a.56.56 0 0 1 0-.794.563.563 0 0 1 .773-.02c.044.032.617.417 2.431.417 1.886 0 2.429-.416 2.435-.42a.548.548 0 0 1 .783.013.574.574 0 0 1-.012.804c-.123.122-.847.726-3.206.726\"/><path fill=\"#FA743E\" d=\"M25.765 15.157C24.537 12.47 18.793 0 18 0s-6.537 12.47-7.765 15.157C5.415 16.001 3 17.595 3 19c6-2 11-2.443 15-2.443S27 17 33 19c0-1.405-2.415-2.999-7.235-3.843z\"/><path fill=\"#D99E82\" d=\"M5 36H3V11.862L2 8h4l-1 3.862z\"/><circle cx=\"4\" cy=\"6\" r=\"3\" fill=\"#55ACEE\"/><circle cx=\"3.5\" cy=\"5.5\" r=\"1.5\" fill=\"#B0F0FF\"/><path fill=\"#FFDC5D\" d=\"M7 30.5C7 32.433 5.657 34 4 34s-3-1.567-3-3.5S2.343 28 4 28s3 .567 3 2.5z\"/><\/svg>",
+"emoji":"<svg viewBox=\"0 0 36 36\"><path fill=\"#FFCC4D\" d=\"M36 18c0 9.941-8.059 18-18 18S0 27.941 0 18 8.059 0 18 0s18 8.059 18 18\"/><path fill=\"#664500\" d=\"M18 21c-3.623 0-6.027-.422-9-1-.679-.131-2 0-2 2 0 4 4.595 9 11 9 6.404 0 11-5 11-9 0-2-1.321-2.132-2-2-2.973.578-5.377 1-9 1z\"/><path fill=\"#FFF\" d=\"M9 22s3 1 9 1 9-1 9-1-2 4-9 4-9-4-9-4z\"/><path fill=\"#E95F28\" d=\"m15.682 4.413-4.542.801L8.8.961a1.252 1.252 0 0 0-2.331.411l-.745 4.797-4.542.801a1.25 1.25 0 0 0-.318 2.361l4.07 1.932-.748 4.812a1.253 1.253 0 0 0 1.235 1.442c.327 0 .65-.128.891-.372l3.512-3.561 4.518 2.145a1.25 1.25 0 0 0 1.631-1.731L13.625 9.73l3.165-3.208a1.252 1.252 0 0 0-1.108-2.109zm4.636 0 4.542.801L27.2.961a1.251 1.251 0 0 1 2.33.411l.745 4.797 4.542.801c.536.094.949.524 1.021 1.063s-.211 1.063-.703 1.297l-4.07 1.932.748 4.812a1.253 1.253 0 0 1-1.235 1.442c-.327 0-.65-.128-.891-.372l-3.512-3.561-4.518 2.145a1.25 1.25 0 0 1-1.631-1.731l2.348-4.267-3.165-3.208a1.252 1.252 0 0 1-.217-1.459 1.259 1.259 0 0 1 1.326-.65z\"/><\/svg>",
+"hollywood":"<svg viewBox=\"0 0 36 36\"><path fill=\"#FFAC33\" d=\"M28.84 17.638c-.987 1.044-1.633 3.067-1.438 4.493l.892 6.441c.197 1.427-.701 2.087-1.996 1.469l-5.851-2.796c-1.295-.62-3.408-.611-4.7.018l-5.826 2.842c-1.291.629-2.193-.026-2.007-1.452l.843-6.449c.186-1.427-.475-3.444-1.47-4.481l-4.494-4.688c-.996-1.037-.655-2.102.755-2.365l6.37-1.188c1.41-.263 3.116-1.518 3.793-2.789L16.762.956c.675-1.271 1.789-1.274 2.473-.009L22.33 6.66c.686 1.265 2.4 2.507 3.814 2.758l6.378 1.141c1.412.252 1.761 1.314.774 2.359l-4.456 4.72z\"/><path fill=\"#FFD983\" d=\"M9.783 2.181c1.023 1.413 2.446 4.917 1.717 5.447-.728.531-3.607-1.91-4.63-3.323-1.022-1.413-.935-2.668-.131-3.254.804-.587 2.02-.282 3.044 1.13zm19.348 2.124C28.109 5.718 25.23 8.16 24.5 7.627c-.729-.53.695-4.033 1.719-5.445C27.242.768 28.457.463 29.262 1.051c.803.586.89 1.841-.131 3.254zM16.625 33.291c-.001-1.746.898-5.421 1.801-5.421.897 0 1.798 3.675 1.797 5.42 0 1.747-.804 2.712-1.8 2.71-.994.002-1.798-.962-1.798-2.709zm16.179-9.262c-1.655-.539-4.858-2.533-4.579-3.395.277-.858 4.037-.581 5.69-.041 1.655.54 2.321 1.605 2.013 2.556-.308.95-1.469 1.42-3.124.88zM2.083 20.594c1.655-.54 5.414-.817 5.694.044.276.857-2.928 2.854-4.581 3.392-1.654.54-2.818.07-3.123-.88-.308-.95.354-2.015 2.01-2.556z\"/><\/svg>",
+"arabdrama":"<svg viewBox=\"0 0 36 36\"><path fill=\"#A6D388\" d=\"M22 4.587c0 6.075-3.667 18.333-11 18.333S0 10.663 0 4.587C0-2.593 8.25.92 11 .92c2.712 0 11-3.551 11 3.667z\"/><path fill=\"#5C913B\" d=\"M5.5 11.92c4.583 2.75 7.333 2.75 11 0 2.75-1.833-1.833 6.417-5.5 6.417s-8.25-8.25-5.5-6.417zM3.666 8.254a.917.917 0 0 1-.819-1.327c.636-1.272 1.933-2.15 3.303-2.235.839-.047 2.458.155 3.779 2.137a.917.917 0 0 1-1.525 1.017c-.61-.915-1.355-1.374-2.14-1.324-.73.045-1.428.526-1.777 1.226a.92.92 0 0 1-.821.506zm14.668 0a.916.916 0 0 1-.82-.507c-.35-.699-1.047-1.18-1.777-1.226-.776-.042-1.529.409-2.14 1.324a.916.916 0 1 1-1.525-1.017c1.32-1.983 2.931-2.186 3.779-2.137 1.37.085 2.667.963 3.303 2.235a.916.916 0 0 1-.82 1.328z\"/><path fill=\"#CBB7EA\" d=\"M36 17.667C36 23.741 32.333 36 25 36S14 23.741 14 17.667C14 10.486 22.25 14 25 14c2.713 0 11-3.552 11 3.667z\"/><path fill=\"#9266CC\" d=\"M29.5 30.151C26 28 24 28 20.5 30.151c-2.75 1.833.833-4.417 4.5-4.417s7.25 6.25 4.5 4.417zM17 21.917a.917.917 0 0 1-.82-1.327c.7-1.399 2.404-2.49 4.051-2.592 1.489-.099 2.815.585 3.698 1.911a.918.918 0 0 1-1.525 1.018c-.522-.782-1.215-1.148-2.059-1.099-1.121.069-2.164.859-2.526 1.583a.916.916 0 0 1-.819.506zm16.001 0a.916.916 0 0 1-.821-.508c-.36-.723-1.403-1.512-2.524-1.582-.842-.047-1.539.316-2.06 1.099a.917.917 0 1 1-1.525-1.018c.884-1.326 2.188-2.009 3.699-1.911 1.648.103 3.352 1.194 4.051 2.593a.916.916 0 0 1-.82 1.327z\"/><\/svg>",
+"arabmusic":"<svg viewBox=\"0 0 36 36\"><path fill=\"#8899A6\" d=\"M35.999 11.917a6.884 6.884 0 1 1-13.769.001A6.884 6.884 0 0 1 36 11.917z\"/><path fill=\"#31373D\" d=\"M32.81 18.568a.86.86 0 0 1-1.217 0L22.466 9.44a.86.86 0 0 1 0-1.217l1.217-1.217a.86.86 0 0 1 1.217 0l9.127 9.128a.86.86 0 0 1 0 1.217l-1.217 1.217zm-6.071.136-4.325-4.327c-.778-.779-1.995-.733-2.719.101l-9.158 10.574c-1.219 1.408-1.461 3.354-.711 4.73l-4.911 4.912 1.409 1.409 4.877-4.877c1.381.84 3.411.609 4.862-.648l10.575-9.157c.834-.723.881-1.94.101-2.717z\"/><path fill=\"#55ACEE\" d=\"M4 6v8.122A4.292 4.292 0 0 0 3 14c-1.657 0-3 .896-3 2s1.343 2 3 2 3-.896 3-2V9.889l5 2.222v5.011A4.292 4.292 0 0 0 10 17c-1.657 0-3 .896-3 2s1.343 2 3 2 2.999-.896 3-2v-9L4 6zm14-5v8.123A4.292 4.292 0 0 0 17 9c-1.657 0-3 .895-3 2 0 1.104 1.343 2 3 2 1.656 0 3-.896 3-2V1h-2z\"/><\/svg>",
+"worldmusic":"<svg viewBox=\"0 0 36 36\"><path fill=\"#BB1A34\" d=\"M21.828 20.559C19.707 21.266 19 17.731 19 17.731s.965-.968.235-1.829c1.138-1.137.473-1.707.473-1.707a5 5 0 0 0-7.071 0 4.181 4.181 0 0 0-.553.678c-.061.086-.115.174-.17.262l-.014.027a4.98 4.98 0 0 0-.605 1.509c-.156.319-.379.659-.779 1.06-1.414 1.414-4.949-.707-7.778 2.121-.029.029-.045.069-.069.104-.094.084-.193.158-.284.25-3.319 3.319-3.003 9.018.708 12.728 3.524 3.525 8.84 3.979 12.209 1.17.058-.031.117-.061.165-.109.071-.072.126-.14.193-.21.053-.049.109-.093.161-.143 1.693-1.694 2.342-3.73 2.086-5.811-.068-.99-.165-1.766.39-2.321.707-.707 2.828 0 4.242-1.414 2.117-2.122.631-3.983-.711-3.537z\"/><path fill=\"#292F33\" d=\"M14.987 18.91 30.326 3.572l2.121 2.122-15.339 15.339z\"/><path fill=\"#F5F8FA\" d=\"M10.001 29.134c1.782 1.277 1.959 3.473 1.859 4.751-.042.528.519.898.979.637 2.563-1.456 4.602-3.789 4.038-7.853-.111-.735.111-2.117 2.272-2.406 2.161-.29 2.941-1.099 3.208-1.485.153-.221.29-.832-.312-.854-.601-.022-2.094.446-3.431-1.136-1.337-1.582-1.559-2.228-1.604-2.473-.045-.245-1.409-3.694-2.525-1.864-.927 1.521-1.958 4.509-5.287 5.287-1.355.316-3.069 1.005-3.564 1.96-.832 1.604.46 2.725 1.574 3.483 1.115.757 2.793 1.953 2.793 1.953z\"/><path fill=\"#292F33\" d=\"m13.072 19.412 1.414-1.415 3.536 3.535-1.414 1.414zm-4.475 4.474 1.415-1.414 3.535 3.535-1.414 1.414z\"/><path fill=\"#CCD6DD\" d=\"M7.396 27.189 29.198 5.427l.53.531L7.927 27.72zm.869.868L30.067 6.296l.53.531L8.796 28.59z\"/><path fill=\"#292F33\" d=\"M9.815 28.325c.389.389.389 1.025 0 1.414s-1.025.389-1.414 0l-2.122-2.121a1.003 1.003 0 0 1 0-1.414h.001a1.003 1.003 0 0 1 1.414 0l2.121 2.121z\"/><circle cx=\"13.028\" cy=\"29.556\" r=\"1\" fill=\"#292F33\"/><path fill=\"#292F33\" d=\"M14.445 31.881a.686.686 0 1 1-1.372 0 .686.686 0 0 1 1.372 0z\"/><path fill=\"#BB1A34\" d=\"M35.088 4.54a1.07 1.07 0 0 1-.001 1.51l-4.362 3.02a1.071 1.071 0 0 1-1.51 0L26.95 6.804a1.07 1.07 0 0 1 .001-1.51l3.02-4.361a1.071 1.071 0 0 1 1.51 0l3.607 3.607z\"/><circle cx=\"32.123\" cy=\"9.402\" r=\".625\" fill=\"#66757F\"/><circle cx=\"33.381\" cy=\"8.557\" r=\".625\" fill=\"#66757F\"/><circle cx=\"34.64\" cy=\"7.712\" r=\".625\" fill=\"#66757F\"/><circle cx=\"26.712\" cy=\"3.811\" r=\".625\" fill=\"#66757F\"/><circle cx=\"27.555\" cy=\"2.571\" r=\".625\" fill=\"#66757F\"/><circle cx=\"28.398\" cy=\"1.332\" r=\".625\" fill=\"#66757F\"/><\/svg>",
+"internet":"<svg viewBox=\"0 0 36 36\"><path fill=\"#31373D\" d=\"M11 36s-4 0-4-4V4s0-4 4-4h14s4 0 4 4v28s0 4-4 4H11z\"/><path fill=\"#55ACEE\" d=\"M9 5h18v26H9z\"/><\/svg>",
+"brands":"<svg viewBox=\"0 0 36 36\"><path fill=\"#F4900C\" d=\"M11 0a8 8 0 0 0-8 8v8h2V8a6 6 0 0 1 12 0v8h2V8a8 8 0 0 0-8-8z\"/><path fill=\"#DD2E44\" d=\"m1 8 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2v23H1z\"/><path fill=\"#FFCC4D\" d=\"M25 5a8 8 0 0 0-8 8v8h2v-8a6 6 0 0 1 12 0v8h2v-8a8 8 0 0 0-8-8z\"/><path fill=\"#744EAA\" d=\"m15 13 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2v23H15z\"/><\/svg>",
+"kwave":"<svg viewBox=\"0 0 36 36\"><path fill=\"#EEE\" d=\"M36 27a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v18z\"/><path fill=\"#C60C30\" d=\"M21.441 13.085a6 6 0 0 0-8.356 1.474A3.001 3.001 0 0 0 18 18a3 3 0 0 1 4.915 3.442 6 6 0 0 0-1.474-8.357z\"/><path fill=\"#003478\" d=\"M22.178 17.264A3 3 0 0 0 18 18a3.001 3.001 0 0 1-4.915-3.442 6 6 0 1 0 9.829 6.882 2.997 2.997 0 0 0-.736-4.176z\"/><path fill=\"#292F33\" d=\"m24.334 25.572 1.928-2.298.766.643-1.928 2.298zm2.57-3.063 1.928-2.297.766.643-1.928 2.297zm-1.038 4.351 1.928-2.297.766.643-1.928 2.297zm2.572-3.066 1.93-2.297.766.644-1.93 2.296zm-1.041 4.352 1.93-2.297.765.643-1.929 2.297zm2.571-3.065 1.927-2.3.767.643-1.927 2.3zm.004-14.162.766-.643 1.93 2.299-.767.643zM27.4 7.853l.766-.643 1.928 2.299-.767.642zm-1.533 1.288.766-.643 4.5 5.362-.766.643zm-1.532 1.284.767-.643 1.927 2.298-.766.642zm2.57 3.065.766-.643 1.93 2.297-.765.643zM6.4 20.854l.766-.643 4.499 5.363-.767.643zM4.87 22.14l.765-.642 1.929 2.298-.767.643zm2.567 3.066.766-.643 1.93 2.297-.766.643zm-4.101-1.781.766-.643 4.5 5.362-.767.643zm-.001-10.852 4.498-5.362.767.642-4.5 5.363zm1.532 1.287 4.5-5.363.766.643-4.5 5.362zM6.4 15.145l4.5-5.363.766.643-4.5 5.363z\"/><\/svg>",
+"wwe":"<svg viewBox=\"0 0 36 36\"><path fill=\"#DD551F\" d=\"M32.424 27.812s.59 1.186 1.777.594c1.186-.591.293 2.075.293 2.075s-2.887.123-4.931.019c-1.872-.095-.697-.915.488-1.506l2.373-1.182z\"/><path fill=\"#F9CA55\" d=\"M26.506 13.359c-.655 1.039-1.508 2.081-2.078 2.228-.428.111-1.28.317-1.847.663-.567.345-.483.7.255 1.063.737.364 1.703.209 2.208-.352.505-.562 1.834-1.453 2.656-1.981.82-.527-.702-2.401-1.194-1.621z\"/><path fill=\"#F9CA55\" d=\"M26.259 13.863c.287-.48.958-1.044.958-1.044l-.387-2.473 3.029.12s-.421 2.558-.549 3.137c-.127.579-1.305 1.332-2.087 1.666-.781.334-1.285-.869-.964-1.406zm5.241 9.949s-3.5-1.299-3.5-.375C28 24.36 31.25 26 32.438 28c.479.808 2.297 1.357 1.875-.375-.692-2.839-2.813-3.813-2.813-3.813z\"/><path fill=\"#F9CA55\" d=\"M28.99 23.447s1.303 1.517 2.135 1.115 2.445-3.768 2.875-5-.491-3.736-1.752-2.104c-1.261 1.634-3.258 5.989-3.258 5.989z\"/><path fill=\"#DD551F\" d=\"M35.101 17.623 29 20l3.855 2.08z\"/><path fill=\"#FFDC5D\" d=\"M27.999 20s-2 3-2 4 1 4 1 7 2 3 2 2 .514-5.462-.27-7.061c-.395-.805 2.27-3.939 2.27-3.939l-3-2z\"/><path fill=\"#FA743E\" d=\"m29.999 16-2.624 5 3 1.938s5.56-5.017 5.56-7.017c0-2.797-2.658-3.343-2.658-3.343L29.999 16z\"/><path fill=\"#FFDC5D\" d=\"m26.995 5.054 1.014 2.162-2.562 1.035-1.057-1.77z\"/><path fill=\"#FFDC5D\" d=\"M27.474 4.856c-.178 1.588-1.526 2.277-2.88 2.804-1.291.502-2.363-1.756-2.536-3.333-.175-1.588 1.681-2.8 3.124-2.638s2.47 1.579 2.292 3.167zm-4.896 8.825c-1.312.875-2.89 2.257-3.703 2.382-.988.152-1.688-.938-2.59.366-.569.822.34 1.696 2.215 1.696 1.079 0 4.091-1.626 5.25-2.438 1.25-.875 1.528-1.867 1.982-3.061.143-.377.536.645 1.455.98 1.666.606 2.376 1.456 2.938 2.331 2.688-1.438 3.982-2.766 3.982-2.766-2.056-1.83-2.012-3.902-3.607-5.109-2.521-1.908-3.59-.753-5.382.134-1.267.628-1.79 2.61-2.54 5.485z\"/><path fill=\"#FA743E\" d=\"M30.062 16.188c2.688-1.438 4.754-2.821 4.754-2.821-2.557-1.915-2.721-4.098-4.316-5.304a6.834 6.834 0 0 0-.978-.625c.125.229.106.47-.334.625-.952.336-2.056-.277-3.219-.318-.205.112-.416.228-.637.343.978.12 2.082 1.323 2.293 2.538.214 1.229-.213 2.361-.731 2.861.074.049.144.108.231.139 1.666.605 2.519 1.458 2.937 2.562zm-3.134 15.585s.705 1.226 1.931.52c1.226-.705.445 2.191.445 2.191s-3.417 1.151-5.348.63-.705-1.226.521-1.931l2.451-1.41z\"/><path fill=\"#FFAC33\" d=\"M27.084 1.913c-.832-.764-3.197-1.124-4.382.277-1.005.02-1.126.995-1.013 1.532.128.608.864.652 1.109 1.231.143-.237.349-.725.267-.939.394.256.223 1.436 1.381 1.586 1.385.18 1.365 1.503 1.365 1.503s1.153-.501 1.689-1.383c.716-1.178.501-2.964-.416-3.807z\"/><path fill=\"#66757F\" d=\"M10.089 28.128s-.736 1.102-1.838.365c-1.102-.736-.553 2.021-.553 2.021s2.849.486 4.889.642c1.869.142.807-.819-.294-1.555l-2.204-1.473z\"/><path fill=\"#99AAB5\" d=\"M3.852 31.3s-.924 1.07-1.994.146c-1.07-.924-.852 2.068-.852 2.068s3.137 1.776 5.132 1.631c1.995-.146.925-1.07-.146-1.995l-2.14-1.85z\"/><path fill=\"#99AAB5\" d=\"M7.125 7.906c1.472-.243 3.645.766 4.065 1.591.978 1.92-.577 3.13-1.089 3.742-.535.64-2.895 2.102-3.152 3.841-.169 1.148.145 1.123.906 1.667.761.543 3.413 1.863 3.812 2.733.398.869.268 1.457-.167 2.146s-1.574 3.876-1.502 4.709c0 0-.978.833-1.884.073 0 0 .208-2.345.389-3.359.181-1.014.699-2.157.699-2.157l-2.796-.828s.507 1.394.471 2.046-.874 1.908-1.232 2.355c-.58.725-1.774 3.331-1.793 4.836 0 0-.89 1.214-1.994.146 0 0 .311-2.655.456-3.633.145-.978.94-2.906 1.193-3.377.254-.471-.374-.881-.664-1.497S.825 19.981.825 18.676c0-1.304.304-2.323 1.031-3.232.986-1.231 1.659-4.312 1.903-5.102.473-1.523 1.609-2.146 3.366-2.436z\"/><path fill=\"#FFDC5D\" d=\"M6.219 21.562s-2.293.614-3.344 1.43c.266.627.843 1.01.633 1.443-.234.481-1.049 2.399-1.193 3.377-.145.978-.456 3.633-.456 3.633 1.104 1.069 1.993-.145 1.993-.145.019-1.505 1.213-4.111 1.793-4.836.358-.447 1.196-1.703 1.232-2.355.036-.652-.399-1.92-.399-1.92l-.259-.627z\"/><path fill=\"#F9CA55\" d=\"M11.667 21.479c-.245-.534-1.337-1.236-2.321-1.825-.864.629-1.653 2.407-1.814 2.783l1.608.547s-.455 1.049-.636 2.063c-.181 1.014-.389 3.359-.389 3.359.906.761 1.884-.073 1.884-.073-.072-.833 1.067-4.021 1.502-4.709s.564-1.275.166-2.145z\"/><path fill=\"#FFDC5D\" d=\"M3.406 11.281c-.156 1.156 1 1.469 2 1.062 1-.406 1.812-1.094 2-2.156.121-.688-.219-2.281-1.25-2.062-1.388.294-2.507 1.358-2.75 3.156z\"/><path fill=\"#F9CA55\" d=\"M9.305 8.162c.969.125 2.021.895 2.334 1.833s.713 3.033.825 3.294c.094.219.133.578.481.431.438-.184 1.837-.439 2.431-.501.594-.062.594-.875 1.375-1.156.781-.281 1.656.25 1.688 1.031.031.781-.188 1.125-1.188 1.312s-1.625.469-1.938.625c-.312.156-3.125 1-3.531.906-.406-.094-1.68-2.698-1.68-2.698s.896-.726.703-2.682c-.144-1.456-1.5-2.395-1.5-2.395z\"/><path fill=\"#FFDC5D\" d=\"M3.531 11.125c-.036.844.344 4 .375 4.5s3.969 2.25 4.344 2.406c.375.156 1.094 1.094 1.656 1.125.563.031 2.156-.25 1.625-1.125-.531-.875-1.438-1.406-2.125-1.344-.688.062-2.221-1.397-3.04-1.741-.401-.168-.42-.498-.303-.978.136-.56.427-2.174.49-2.861.062-.687-2.959-1.451-3.022.018z\"/><path fill=\"#66757F\" d=\"M7.531 22.438c-.094.031-1.125-.375-1.125-.375l-.844-2.156 2.406 1.406s-.125.312-.25.562-.187.563-.187.563z\"/><path fill=\"#FFDC5D\" d=\"M9.031 7.719c.281.031.793 1.064.844 1.5.094.813-.906 1.156-1.469.188S7.594 8 7.125 7.906c0 0 .5-.125.969-.156s.937-.031.937-.031z\"/><path fill=\"#FFDC5D\" d=\"m8.34 5.804-.965 2.102 2.094 1.313 1-1.875z\"/><path fill=\"#FFDC5D\" d=\"M7.86 5.606c.178 1.588 1.719 2.737 3.015 2.863 1.446.141 2.213-1.798 2.394-3.429.176-1.588-1.674-2.764-3.117-2.602-1.444.162-2.47 1.58-2.292 3.168z\"/><path fill=\"#FFAC33\" d=\"M8.088 2.479c.828-.769 3.197-1.124 4.382.277 1.005.02 1.224 1.614 1.039 2.131-.148.412-1.359-.872-2.161.356-.143-.237-.416-.744-.334-.958-.394.256-.19 1.085-1.604 1.381-1.368.287-1.441 1.69-1.441 1.69s-2.146-2.772.119-4.877z\"/><\/svg>",
+"act":"<svg viewBox=\"0 0 36 36\"><path fill=\"#FFCB4C\" d=\"M35 17c0 9.389-7.611 17-17 17S1 26.389 1 17 8.611 0 18 0s17 7.611 17 17\"/><ellipse cx=\"17.812\" cy=\"23.125\" fill=\"#65471B\" rx=\"4.062\" ry=\"1.93\"/><path fill=\"#F19020\" d=\"m25.35 25.981-.033-.02a1.795 1.795 0 0 0-2.462.589l-.151.245a3.97 3.97 0 0 0-2.068-1.141l-1.399-.286 1.272-6.224a1.795 1.795 0 0 0-1.395-2.112l-.038-.008a1.795 1.795 0 0 0-2.112 1.395l-1.673 8.183-.015.074-.313 1.531-.001.01-1.128 5.533c-.22 1.078.27 2.25 1.895 2.25H19c2.804 0 3.635-1.01 4.198-3.093l2.741-4.463a1.798 1.798 0 0 0-.589-2.463z\"/><path fill=\"#65471B\" d=\"M22.409 30.743a.337.337 0 0 1-.333-.403 1.028 1.028 0 0 0-.187-.839c-.59-.808-2.289-1.175-2.894-1.248a.339.339 0 0 1-.296-.377.333.333 0 0 1 .377-.296c.101.011 2.474.31 3.36 1.521.298.407.401.868.306 1.368a.34.34 0 0 1-.333.274zm-3.259 4.73c-.253 0-.53-.031-.833-.102-.61-.144-1.04-.499-1.18-.975a1.152 1.152 0 0 1 .289-1.135c.388-.402 1.003-.534 1.695-.358a.34.34 0 0 1-.168.658c-.445-.114-.825-.05-1.038.171a.482.482 0 0 0-.127.473c.069.236.319.421.685.506 1.18.277 1.833-.186 2.174-.625.508-.653.568-1.538.387-1.885-.422-.812-2.049-.992-2.64-.993a.34.34 0 0 1 0-.678c.103 0 2.542.015 3.242 1.359.305.585.218 1.751-.454 2.614-.308.394-.943.97-2.032.97zm-4.928-22.251c0 1.391-.846 2.519-1.889 2.519-1.043 0-1.889-1.127-1.889-2.519 0-1.391.845-2.519 1.889-2.519 1.043.001 1.889 1.128 1.889 2.519zm15.664-2.951a1.061 1.061 0 0 0 .849-1.7c-3.466-4.622-8.092-4.675-8.287-4.675a1.062 1.062 0 0 0-.004 2.125c.166.002 3.792.091 6.592 3.825.208.278.527.425.85.425zm-8.108 2.951c0 1.391.846 2.519 1.889 2.519 1.043 0 1.889-1.127 1.889-2.519 0-1.391-.845-2.519-1.889-2.519-1.044.001-1.889 1.128-1.889 2.519zM6.114 10.271a1.062 1.062 0 0 1-.849-1.7c3.466-4.622 8.092-4.675 8.287-4.675a1.062 1.062 0 0 1 .004 2.125c-.166.002-3.792.091-6.592 3.825a1.06 1.06 0 0 1-.85.425z\"/><\/svg>",
+"draw":"<svg viewBox=\"0 0 36 36\"><path fill=\"#D99E82\" d=\"M18 3.143c-9.941 0-18 6.908-18 15.428 0 1.066.126 2.107.367 3.112C2.146 24.744 3.377 22.812 9 20c5.727-2.864 0 4-2 8-.615 1.23-.282 2.271.56 3.124C10.506 32.928 14.104 34 18 34c9.941 0 18-6.907 18-15.429 0-8.52-8.059-15.428-18-15.428zm2.849 24.447c-.395 1.346-2.46 1.924-4.613 1.291-2.153-.632-3.578-2.234-3.183-3.581.395-1.346 2.46-1.924 4.613-1.29 2.153.631 3.578 2.233 3.183 3.58z\"/><circle cx=\"10\" cy=\"11\" r=\"3\" fill=\"#5C913B\"/><circle cx=\"20\" cy=\"9\" r=\"3\" fill=\"#269\"/><circle cx=\"29\" cy=\"15\" r=\"3\" fill=\"#DD2E44\"/><circle cx=\"28\" cy=\"24\" r=\"3\" fill=\"#FFCC4D\"/><\/svg>",
+"letter":"<svg viewBox=\"0 0 36 36\"><path fill=\"#EF9645\" d=\"M6.203 21.641c-.078.922.321 1.198.946 1.636.618.433 4.383-2.867 5.614-3.369 1.231-.502 12.787-2.949 12.286-5.183-.501-2.234-3.993-2.564-6.683-2.108-2.69.456-7.838 2.822-9.342 4.099-1.504 1.276-2.821 4.925-2.821 4.925zm8.622 1.497s-3.557 1.155-3.557 4.155.866 4.692 1.276 5.513c.411.82 1.688 1.616 3.455.851 2.052-.889-.491-6.004 6-3.656 2.974 1.075 6.059 2.528 9.059 1.528C33.904 30.58 35 27 35 25c0-4.094-3-3-4-2s-9 3-10 3-6.175-2.862-6.175-2.862z\"/><path fill=\"#F9CA55\" d=\"M19.312 28.188s-.12-1.316-1.375-1.469c-1.031-.125-2.656.219-3.5 1.906-.844 1.688-2.344 1.406-2.281 2.812.062 1.406.5 2.5 1.406 2.781.907.282 2.188-.218 2.344-1.718.156-1.5.344-2.875 1.312-3.469.97-.593 2.094-.843 2.094-.843z\"/><path fill=\"#EF9645\" d=\"M18 26s-1-1-3-1-6.664 2.133-5.25 6.375c1 3 3.844 1.594 4.25-1.375.407-2.973 4-4 4-4z\"/><path fill=\"#F9CA55\" d=\"M17 26s-1-1-3-1-4.885 1.53-5 6c-.094 3.656 4.031 2 4-1-.031-3 4-4 4-4z\"/><path fill=\"#EF9645\" d=\"M5 27c0 3.297.457 5.286 2.428 4.947 3.269-.562 2.028-4.614 4.889-5.754 2.077-.827 5.101-.63 8.02 1.103C22.26 28.438 21 24 19 23s-8 0-9 0-5 4-5 4z\"/><path fill=\"#F9CA55\" d=\"M4.842 27.174C3.251 29.839 4.219 32.594 7 32c2.691-.574 1.343-4.07 4-6 1.489-1.082 4.698-1.445 6.698-.445S20 24 18 23s-8.54-.025-9.538.037c-1.909.119-3.62 4.137-3.62 4.137z\"/><path fill=\"#3B88C3\" d=\"M9.418 29.114a1.87 1.87 0 0 1-2.639.18l-.196-.171a1.869 1.869 0 0 1-.18-2.638L28.926.668a1.87 1.87 0 0 1 2.639-.18l.195.171a1.87 1.87 0 0 1 .181 2.638L9.418 29.114z\"/><path fill=\"#3B88C3\" d=\"M10.49 27.886c-2.36 2.705-8.313 8.009-9.067 7.352-.753-.657 3.693-7.275 6.053-9.981 2.36-2.706 1.661-.542 2.493.185.832.726 2.881-.26.521 2.444z\"/><path fill=\"#EF9645\" d=\"M6.672 25.026c0 1 2.421 1.915 3.421.915s3.341-2.228 6.419-.941C23.716 28.01 21 24 18 23s-8 0-9 0-2.328 2.026-2.328 2.026z\"/><path fill=\"#FFDC5D\" d=\"M6.195 22.043c-.358-1.113 2.188-7.279 3.341-8.234 1.452-1.202 7.069-3.063 9.069-3.063S35 18 35 23s-2 5.625-4.875 6.406c-2.299.625-7.115.242-9.219-1.719C19.062 25.969 17.781 24.781 16 24c-3.302-1.448-5.503.424-6.503 1.424-2 2-5.768-.159-2.625-3.58C9.121 19.395 11.102 18.632 13 18c6-2 10-2 8-4-.707-.707-1.092.346-2.076.525-1.98.36-3.556.602-6.165 1.472-.902.3-5.172 3.023-6.564 6.046z\"/><path fill=\"#EF9645\" d=\"M13.196 16.275c1.064-.388 5.702-1.232 8.115-2.068 1.949-.676 3.659.636-.04 2.028-3.57 1.343-7.279 1.233-9.984 2.307-1.023.406-1.91-.875 1.909-2.267z\"/><path fill=\"#3B88C3\" d=\"M22.487 8.023s-5.928 6.795-8.446 9.661c2.254-.926 4.271-.75 6.198-1.884 1.927-1.133 2.806-2.342 5.73-5.695 1.086-1.244-3.482-2.082-3.482-2.082z\"/><\/svg>"
+};
+const FLAGS={
+jp:'<rect width="300" height="200" fill="#fff"/><circle cx="150" cy="100" r="60" fill="#bc002d"/>',
+fr:'<rect width="100" height="200" fill="#0055a4"/><rect x="100" width="100" height="200" fill="#fff"/><rect x="200" width="100" height="200" fill="#ef4135"/>',
+de:'<rect width="300" height="67" fill="#000"/><rect y="67" width="300" height="66" fill="#dd0000"/><rect y="133" width="300" height="67" fill="#ffce00"/>',
+it:'<rect width="100" height="200" fill="#009246"/><rect x="100" width="100" height="200" fill="#fff"/><rect x="200" width="100" height="200" fill="#ce2b37"/>',
+se:'<rect width="300" height="200" fill="#006aa7"/><rect x="94" width="38" height="200" fill="#fecc00"/><rect y="80" width="300" height="40" fill="#fecc00"/>',
+ch:'<rect width="300" height="200" fill="#d52b1e"/><rect x="130" y="40" width="40" height="120" fill="#fff"/><rect x="90" y="80" width="120" height="40" fill="#fff"/>',
+ua:'<rect width="300" height="100" fill="#0057b7"/><rect y="100" width="300" height="100" fill="#ffd700"/>',
+nl:'<rect width="300" height="67" fill="#ae1c28"/><rect y="67" width="300" height="66" fill="#fff"/><rect y="133" width="300" height="67" fill="#21468b"/>',
+be:'<rect width="100" height="200" fill="#000"/><rect x="100" width="100" height="200" fill="#fdda24"/><rect x="200" width="100" height="200" fill="#ef3340"/>',
+ie:'<rect width="100" height="200" fill="#169b62"/><rect x="100" width="100" height="200" fill="#fff"/><rect x="200" width="100" height="200" fill="#ff883e"/>',
+th:'<rect width="300" height="200" fill="#a51931"/><rect y="33" width="300" height="134" fill="#f4f5f8"/><rect y="67" width="300" height="66" fill="#2d2a4a"/>',
+co:'<rect width="300" height="100" fill="#fcd116"/><rect y="100" width="300" height="50" fill="#003893"/><rect y="150" width="300" height="50" fill="#ce1126"/>',
+ae:'<rect width="300" height="67" fill="#00732f"/><rect y="67" width="300" height="66" fill="#fff"/><rect y="133" width="300" height="67" fill="#000"/><rect width="75" height="200" fill="#ff0000"/>',
+ps:'<rect width="300" height="67" fill="#000"/><rect y="67" width="300" height="66" fill="#fff"/><rect y="133" width="300" height="67" fill="#007a3d"/><polygon points="0,0 100,100 0,200" fill="#ce1126"/>',
+ru:'<rect width="300" height="67" fill="#fff"/><rect y="67" width="300" height="66" fill="#0039a6"/><rect y="133" width="300" height="67" fill="#d52b1e"/>',
+dk:'<rect width="300" height="200" fill="#c8102e"/><rect x="97" width="32" height="200" fill="#fff"/><rect y="86" width="300" height="28" fill="#fff"/>',
+hu:'<rect width="300" height="67" fill="#ce2939"/><rect y="67" width="300" height="66" fill="#fff"/><rect y="133" width="300" height="67" fill="#477050"/>',
+ng:'<rect width="100" height="200" fill="#008751"/><rect x="100" width="100" height="200" fill="#fff"/><rect x="200" width="100" height="200" fill="#008751"/>'
+};
+const LIFE=[
+{id:'call',name:'اتصال بصديق',when:'بعد ظهور السؤال',text:'اتصلوا بشخص من خارج الفريق، ويُضاف إلى وقتكم 30 ثانية.'},
+{id:'two',name:'إجابتان',when:'بعد ظهور السؤال',text:'قدّموا إجابتين، وتُحتسب النقاط إن صحّت إحداهما.'},
+{id:'pit',name:'الحفرة',when:'قبل اختيار السؤال',text:'إن أجبتم صح، خُصمت قيمة السؤال من رصيد الفريق الآخر.'},
+{id:'rest',name:'استراحة',when:'بعد ظهور السؤال',text:'اختاروا أقوى لاعب في الفريق الآخر ليبتعد عن هذا السؤال.'},
+{id:'trap',name:'الفخ',when:'بعد ظهور السؤال',text:'حوّلوا السؤال إلى الفريق الآخر. إن أخطأ خُصمت منه قيمة السؤال.'}
+];
+const L=Object.fromEntries(LIFE.map(l=>[l.id,l]));
+const CAT=Object.fromEntries(BANK.map(c=>[c.id,c]));
+const GROUPS=[...new Set(BANK.map(c=>c.group))];
+const DEF=['الفريق الأول','الفريق الثاني'];
+const SOLO={act:1,draw:1,letter:1};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const col=t=>`var(--${t?'b':'a'})`;
+const art=id=>ART[id]?`<span class="art" aria-hidden="true">${ART[id]}</span>`:'';
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+const SYNC_URL='';   // رابط قاعدة Firebase Realtime Database (يوضع في src/sync-url.txt ثم node build.js). فارغ = الرومات على الجهاز فقط
+const sync={
+  on:!!SYNC_URL,t:0,
+  u(code,sub){return SYNC_URL.replace(/\/$/,'')+'/bqa/'+code+(sub||'')+'.json'},
+  push(r){if(!this.on)return;clearTimeout(this.t);this.t=setTimeout(()=>{fetch(this.u(r.code),{method:'PUT',body:JSON.stringify({code:r.code,created:r.created,updated:r.updated,v:r.v,cfg:r.cfg,S:r.S||null})}).catch(()=>{})},150)},
+  async get(code,sub){try{const x=await fetch(this.u(code,sub),{cache:'no-store'});return x.ok?await x.json():null}catch(e){return null}}
+};
+let applying=false;
+const defCfg=()=>({names:['',''],picks:[[],[]],life:[['call','two','pit'],['call','two','pit']],qTime:60,stealTime:30});
+const CODE_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // بلا الخانات المتشابهة شكلًا: O و0 و I و1 و L
+const MAX_ROOMS=12;
+let rooms={};        // كود الروم ← {code, created, updated, cfg, S}
+let R=null;          // الروم المفتوح الآن، أو null في الصفحة الرئيسية
+let cfg=defCfg();    // اختيارات الروم قبل بدء اللعبة
+let S=null;          // حالة اللعبة الجارية في الروم
+let askCb=null;
+const T={left:0,total:1,mode:'idle',running:false,last:0};
+const nm=t=>S?S.names[t]:(cfg.names[t].trim()||DEF[t]);
+
+/* ---------- الإعداد ---------- */
+function pickerTeam(){return cfg.picks[0].length<3?0:cfg.picks[1].length<3?1:-1}
+function renderSetup(){
+  const owner={};cfg.picks.forEach((p,t)=>p.forEach(id=>owner[id]=t));
+  $('#cats').innerHTML=GROUPS.map(g=>`<div class="group"><h3>${g}</h3><div class="chips">`+
+    BANK.filter(c=>c.group===g).map(c=>`<button type="button" class="chip has-art" data-cat="${c.id}"${owner[c.id]!=null?` data-t="${owner[c.id]}"`:''} aria-pressed="${owner[c.id]!=null}">${art(c.id)}<span>${c.name}</span></button>`).join('')+
+    `</div></div>`).join('');
+  const t=pickerTeam();
+  $('#picknow').innerHTML=t<0?'اكتمل اختيار الفئات الست.':`<span class="dot" style="--c:${col(t)}"></span>يختار الآن: ${esc(nm(t))} (${cfg.picks[t].length} من 3)`;
+  $('#life').innerHTML=[0,1].map(k=>`<div class="liferow" style="--c:${col(k)}"><div class="who"><span class="dot"></span>${esc(nm(k))}<span class="hint">${cfg.life[k].length} من 3</span></div><div class="chips">`+
+    LIFE.map(l=>`<button type="button" class="chip" data-life="${l.id}" data-team="${k}" aria-pressed="${cfg.life[k].includes(l.id)}">${l.name}</button>`).join('')+
+    `</div></div>`).join('');
+  const lifeOk=cfg.life.every(a=>a.length===3);
+  $('#go').disabled=!(t<0&&lifeOk);
+  $('#gomsg').textContent=t>=0?'اختاروا ست فئات، ثلاثًا لكل فريق.':!lifeOk?'حدّدوا ثلاث وسائل مساعدة لكل فريق.':'كل شيء جاهز.';
+}
+function changed(){renderSetup();save()}
+function valid(g){
+  try{return !!g&&g.v===1&&g.cats.length===6&&g.cats.every(id=>CAT[id])&&g.cells.length===36&&g.cells.every(c=>CAT[c.c]&&CAT[c.c].q[c.i])&&
+    g.names.length===2&&g.scores.length===2&&g.life.length===2&&!!g.owner}
+  catch(e){return false}
+}
+
+/* ---------- الرومات ---------- */
+const codeHTML=code=>[...code].map(c=>`<i>${esc(c)}</i>`).join('');
+function normCode(v){
+  return String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
+}
+function newCode(){
+  let c;
+  do{c=Array.from({length:4},()=>CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)]).join('')}while(rooms[c]);
+  return c;
+}
+function cleanCfg(c){
+  const d=defCfg();if(!c||typeof c!=='object')return d;
+  const ids=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'):[];
+  const seen=new Set();
+  if(Array.isArray(c.names))d.names=[0,1].map(i=>String(c.names[i]||'').slice(0,24));
+  if(Array.isArray(c.picks))d.picks=[0,1].map(i=>ids(c.picks[i]).filter(id=>CAT[id]&&!seen.has(id)&&seen.add(id)).slice(0,3));
+  if(Array.isArray(c.life))d.life=[0,1].map(i=>[...new Set(ids(c.life[i]).filter(id=>L[id]))].slice(0,3));
+  if([30,45,60,90].includes(+c.qTime))d.qTime=+c.qTime;
+  if([0,10,15,30].includes(+c.stealTime))d.stealTime=+c.stealTime;
+  return d;
+}
+function cleanRooms(raw){
+  const out={};
+  if(raw&&typeof raw==='object')for(const k of Object.keys(raw)){
+    const r=raw[k];
+    if(!/^[A-Z0-9]{4}$/.test(k)||!r||typeof r!=='object')continue;
+    out[k]={code:k,created:+r.created||Date.now(),updated:+r.updated||Date.now(),v:+r.v||0,cfg:cleanCfg(r.cfg),S:valid(r.S)?r.S:null};
+  }
+  return out;
+}
+function persist(){store.set('bqa.rooms',rooms)}
+function migrateOld(){   // لعبة محفوظة من نسخة سابقة لم يكن فيها رومات
+  const old=store.get('bqa.game',null);
+  if(valid(old)&&!old.over){
+    const c=newCode(),cf=defCfg();
+    cf.names=old.names.map((n,i)=>n===DEF[i]?'':String(n).slice(0,24));
+    rooms[c]={code:c,created:Date.now(),updated:Date.now(),cfg:cf,S:old};persist();
+  }
+  store.del('bqa.game');
+}
+function prune(){
+  Object.values(rooms).sort((a,b)=>b.updated-a.updated).slice(MAX_ROOMS).forEach(r=>{if(!R||r.code!==R.code)delete rooms[r.code]});
+}
+function createRoom(){
+  const code=newCode();
+  rooms[code]={code,created:Date.now(),updated:Date.now(),cfg:defCfg(),S:null};
+  prune();openRoom(code);
+}
+function openRoom(code){
+  const r=rooms[code];if(!r)return false;
+  R=r;cfg=r.cfg;S=r.S||null;syncInputs();
+  $('#roomcode').innerHTML=$('#boardcode').innerHTML=codeHTML(code);
+  if(S&&S.over)show('end');else if(S)resumeGame();else show('setup');
+  return true;
+}
+function leaveRoom(){
+  save();R=null;S=null;cfg=defCfg();T.running=false;$('#qmodal').hidden=true;show('home');
+}
+async function joinRoom(){
+  const el=$('#joincode'),msg=$('#joinmsg'),code=normCode(el.value);
+  el.value=code;
+  if(code.length<4){msg.textContent='اكتبوا الكود كاملًا: أربع خانات من حروف إنجليزية وأرقام.';return}
+  if(openRoom(code)){el.value='';return}
+  if(sync.on){
+    msg.textContent='جارٍ البحث عن الروم…';
+    const r=await sync.get(code),c=r&&cleanRooms({[code]:r})[code];
+    if(c){rooms[code]=c;persist();el.value='';msg.textContent='';openRoom(code);return}
+  }
+  msg.textContent=sync.on?`لا يوجد روم بالكود ${code}. تأكدوا من الكود أو من اتصال الإنترنت.`:`لا يوجد روم بالكود ${code} على هذا الجهاز. الروم يُفتح من الجهاز الذي أُنشئ عليه.`;
+}
+function renderHome(){
+  const list=Object.values(rooms).sort((a,b)=>b.updated-a.updated);
+  $('#rooms').innerHTML=list.length?list.map(r=>{
+    const s=r.S,n=s?s.names:r.cfg.names.map((x,i)=>x.trim()||DEF[i]);
+    const line=s?`${esc(n[0])} <span dir="ltr">${s.scores[0]}</span>، ${esc(n[1])} <span dir="ltr">${s.scores[1]}</span>`:`${esc(n[0])} ضد ${esc(n[1])}`;
+    const pill=!s?'<span class="pill">في الاختيار</span>':s.over?'<span class="pill done">انتهت</span>':'<span class="pill live">جارية</span>';
+    return `<li class="room"><span class="code" role="img" aria-label="الكود ${r.code}">${codeHTML(r.code)}</span><span class="rinfo"><b>${line}</b>${pill}</span>`+
+      `<span class="chips"><button type="button" class="btn" data-act="enter" data-code="${r.code}">ادخلوا</button>`+
+      `<button type="button" class="btn ghost" data-act="delroom" data-code="${r.code}" aria-label="حذف الروم ${r.code}">احذفوه</button></span></li>`;
+  }).join(''):'<li class="hint">لا رومات على هذا الجهاز بعد.</li>';
+}
+
+/* ---------- بدء اللعبة ---------- */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function drawTwo(cat,pts,used){
+  const all=cat.q.map((q,i)=>i).filter(i=>cat.q[i][0]===pts);
+  let fresh=all.filter(i=>!used.has(cat.id+':'+i));
+  if(fresh.length<2){all.forEach(i=>used.delete(cat.id+':'+i));fresh=all}
+  return shuffle(fresh.slice()).slice(0,2);
+}
+function startGame(){
+  const used=new Set(store.get('bqa.used',[]));
+  const cats=[0,1,2].flatMap(k=>[cfg.picks[0][k],cfg.picks[1][k]]);
+  const owner={};cfg.picks.forEach((p,t)=>p.forEach(id=>owner[id]=t));
+  const cells=[];
+  cats.forEach(id=>[200,400,600].forEach(p=>drawTwo(CAT[id],p,used).forEach(i=>cells.push({c:id,p,i,done:false,w:null}))));
+  store.set('bqa.used',[...used]);
+  const names=[nm(0),nm(1)];
+  S={v:1,names,scores:[0,0],life:cfg.life.map(a=>Object.fromEntries(LIFE.filter(l=>a.includes(l.id)).map(l=>[l.id,true]))),
+     qTime:cfg.qTime,stealTime:cfg.stealTime,turn:0,armed:false,cats,owner,cells,cur:null,over:false};
+  show('board');
+}
+function show(name){
+  ['home','setup','board','end'].forEach(id=>{$('#'+id).hidden=id!==name});
+  if(name==='home')renderHome();
+  if(name==='setup')renderSetup();
+  if(name==='board')renderBoard();
+  if(name==='end')renderEnd();
+  save();window.scrollTo(0,0);
+}
+function save(){   // يحفظ اختيارات الروم المفتوح وحالة لعبته على هذا الجهاز
+  if(!R||applying)return;
+  if(S&&S.cur){S.cur.left=T.left;S.cur.tmode=T.mode;S.cur.ttotal=T.total}
+  R.cfg=cfg;R.S=S;R.updated=Date.now();R.v=(R.v||0)+1;persist();sync.push(R);
+}
+
+/* ---------- اللوحة ---------- */
+function teamHTML(t){
+  const lifes=Object.keys(S.life[t]).map(id=>{
+    const ready=S.life[t][id];
+    if(id==='pit'&&ready&&S.turn===t)return `<button type="button" class="lf${S.armed?' armed':''}" data-act="arm" aria-pressed="${S.armed}" title="${L[id].text}">${L[id].name}${S.armed?' (مفعّلة)':''}</button>`;
+    return `<span class="lf${ready?'':' used'}" title="${L[id].text}">${L[id].name}</span>`;
+  }).join('');
+  return `<div class="nm"><span class="dot"></span>${esc(S.names[t])}</div><div class="pts">${S.scores[t]}</div><div class="row">${lifes}</div>`+
+    `<div class="row"><button type="button" class="adj" data-act="adj" data-team="${t}" data-d="-100" aria-label="خصم 100 من ${esc(S.names[t])}">−100</button>`+
+    `<button type="button" class="adj" data-act="adj" data-team="${t}" data-d="100" aria-label="إضافة 100 إلى ${esc(S.names[t])}">+100</button></div>`;
+}
+function renderBoard(){
+  [0,1].forEach(t=>{const el=$(t?'#teamB':'#teamA');el.innerHTML=teamHTML(t);el.classList.toggle('on',S.turn===t)});
+  const pitReady=S.life[S.turn].pit;
+  $('#turn').innerHTML=`الدور على <b style="--c:${col(S.turn)}">${esc(S.names[S.turn])}</b>`+
+    (S.armed?'<br><span class="hint">الحفرة مفعّلة على السؤال القادم</span>':pitReady?'<br><span class="hint">لتفعيل الحفرة اضغطوها قبل اختيار السؤال</span>':'');
+  const a=Math.max(0,S.scores[0]),b=Math.max(0,S.scores[1]);
+  $('#tugA').style.width=(a+b?a/(a+b)*100:50)+'%';
+  $('#grid').innerHTML=S.cats.map(id=>{
+    const c=CAT[id];
+    return `<div class="cat${S.owner[id]?' b':''}"><div class="cat-head">${art(id)}<h3>${c.name}</h3></div><div class="tiles">`+
+      S.cells.map((cell,k)=>cell.c!==id?'':`<button type="button" class="tile${cell.done?' done':''}${cell.done&&cell.w!=null?' w'+cell.w:''}" data-cell="${k}"${cell.done?' disabled':''} aria-label="${c.name}، ${cell.p} نقطة">${cell.p}</button>`).join('')+
+      `</div></div>`;
+  }).join('');
+}
+
+/* ---------- المؤقت ---------- */
+function setTimer(sec,mode){T.total=sec;T.left=sec;T.mode=mode;T.running=true;T.last=performance.now()}
+function paintTimer(){
+  const n=$('#tnum');if(!n)return;
+  const l=Math.max(0,T.left);
+  n.textContent=Math.ceil(l);
+  $('#tbar').style.width=(T.total?Math.min(100,l/T.total*100):0)+'%';
+}
+function tick(){
+  if(!S||!S.cur||!T.running)return;
+  const now=performance.now();T.left-=(now-T.last)/1000;T.last=now;
+  if(T.left<=0){
+    const cur=S.cur,solo=SOLO[CAT[S.cells[cur.cell].c].type];
+    if(T.mode==='main'&&!cur.trap&&!solo&&S.stealTime>0)setTimer(S.stealTime,'steal');
+    else{T.left=0;T.running=false;T.mode='over'}
+    renderQ();
+  }
+  paintTimer();
+}
+
+/* ---------- السؤال ---------- */
+function openCell(k){
+  const cell=S.cells[k];if(!cell||cell.done||S.cur)return;
+  const type=CAT[cell.c].type||'text';
+  const cur={cell:k,team:S.turn,ans:S.turn,phase:(type==='act'||type==='draw')?'prep':'run',pit:false,trap:false,two:false,call:false,rest:false,used:[],peek:false};
+  if(S.armed&&S.life[S.turn].pit){cur.pit=true;S.life[S.turn].pit=false;cur.used.push('pit')}
+  S.armed=false;S.cur=cur;
+  if(cur.phase==='run')setTimer(S.qTime,'main');
+  else{T.total=T.left=S.qTime;T.mode='idle';T.running=false}
+  $('#qmodal').hidden=false;renderQ();save();
+}
+function renderQ(){
+  const cur=S.cur,cell=S.cells[cur.cell],cat=CAT[cell.c],q=cat.q[cell.i],type=cat.type||'text',solo=!!SOLO[type];
+  const p=cell.p,me=cur.team,ans=cur.ans,opp=1-ans,shown=cur.phase==='shown';
+  $('#qcard').className='qcard'+(ans?' b':'');
+  const flags=[];
+  if(cur.pit&&!cur.trap)flags.push(`الحفرة: إن أصاب ${esc(nm(me))} خُصمت ${p} من ${esc(nm(1-me))}`);
+  if(cur.trap)flags.push(`الفخ: السؤال عند ${esc(nm(ans))}، وإن أخطأ خُصمت منه ${p}`);
+  if(cur.two)flags.push(`إجابتان مسموحتان لفريق ${esc(nm(me))}`);
+  if(cur.call)flags.push('اتصال بصديق: أُضيفت 30 ثانية');
+  if(cur.rest)flags.push(`استراحة: يبتعد أقوى لاعب في ${esc(nm(1-me))} عن هذا السؤال`);
+  let body;
+  if(type==='text')body=`<p class="qtext" id="qtext">${q[1]}</p>`;
+  else if(type==='flag')body=`<div class="qmedia"><svg viewBox="0 0 300 200" role="img" aria-label="علم دولة">${FLAGS[q[1]]}</svg></div><p class="qtext sm" id="qtext">علم أي دولة هذا؟</p>`;
+  else if(type==='emoji')body=`<div class="emoji" aria-hidden="true">${q[1]}</div><p class="qtext sm" id="qtext">أي فيلم تقصده هذه الرموز؟</p>`;
+  else if(type==='letter')body=`<p class="qtext sm" id="qtext">اذكروا الخمسة كلها بحرف</p><div class="letter">${q[1]}</div><ul class="slots"><li>إنسان</li><li>حيوان</li><li>نبات</li><li>جماد</li><li>بلاد</li></ul><p class="note">لا تُحتسب «ال» التعريف، والحكم للمقدّم.</p>`;
+  else{
+    const how=type==='act'?'يمثّل الكلمة بلا كلام':'يرسم الكلمة على ورقة بلا حروف ولا أرقام';
+    body=`<p class="qtext sm" id="qtext">لاعب واحد من ${esc(nm(ans))} ${how}، وفريقه يخمّن</p>`;
+    if(cur.phase==='prep')body+=`<div class="secret">${cur.peek?q[1]:'الكلمة مخفية'}</div><p class="note">يتقدّم اللاعب إلى الشاشة ويغمض الباقون أعينهم، فيرى الكلمة ثم يخفيها قبل بدء الوقت.</p>`;
+    else if(!shown)body+=`<div class="secret">الكلمة مخفية</div>`;
+  }
+  const answer=(type==='act'||type==='draw')?q[1]:q[2];
+  let timer='';
+  if(!shown){
+    const owner=T.mode==='steal'?opp:ans;
+    const label=cur.phase==='prep'?'يبدأ الوقت عند الضغط على «ابدأوا الوقت»':
+      T.mode==='steal'?`فرصة ${esc(nm(opp))} للإجابة`:
+      T.mode==='over'?'انتهى الوقت':`وقت ${esc(nm(ans))}`+(T.running?'':' (متوقف)');
+    const ctl=cur.phase==='run'&&T.mode!=='over'?`<button type="button" class="btn" data-act="pause">${T.running?'أوقفوا الوقت':'تابعوا الوقت'}</button>`:'<span></span>';
+    timer=`<div class="timer" style="--tc:${col(owner)}"><div class="tnum" id="tnum"></div><div class="tbar"><i id="tbar"></i></div>${ctl}<div class="tlabel">${label}</div></div>`;
+  }
+  const avail=['call','two','rest','trap'].filter(id=>S.life[me][id]);
+  const lifebar=(!shown&&!cur.trap&&avail.length)?`<div class="lifebar"><span class="note">وسائل ${esc(nm(me))}:</span>`+
+    avail.map(id=>`<button type="button" class="btn t${me}" data-use="${id}" title="${L[id].text}">${L[id].name}</button>`).join('')+`</div>`:'';
+  let actions;
+  if(cur.phase==='prep')actions=`<button type="button" class="btn" data-act="peek">${cur.peek?'أخفوا الكلمة':'أظهروا الكلمة للاعب'}</button><button type="button" class="btn primary big" data-act="run">ابدأوا الوقت</button>`;
+  else if(!shown)actions=`<button type="button" class="btn primary big" data-act="reveal">أظهروا الإجابة</button>`;
+  else if(cur.trap||solo)actions=`<button type="button" class="btn big t${ans}" data-aw="ok">${solo?'نجح':'أصاب'} ${esc(nm(ans))} <span dir="ltr">+${p}</span></button>`+
+    (cur.trap?`<button type="button" class="btn big bad" data-aw="fail">أخطأ ${esc(nm(ans))} <span dir="ltr">−${p}</span></button>`:`<button type="button" class="btn big" data-aw="fail">لم ينجح</button>`);
+  else actions=`<button type="button" class="btn big t0" data-aw="0">${esc(nm(0))}</button><button type="button" class="btn big t1" data-aw="1">${esc(nm(1))}</button><button type="button" class="btn big" data-aw="none">لا أحد</button>`;
+  $('#qin').innerHTML=
+    `<div class="qhead"><span class="cat-name">${art(cell.c)}${cat.name}</span><span class="turn-tag">دور ${esc(nm(me))}</span><span class="pts">${p}</span></div>`+
+    timer+(flags.length?`<div class="flags">${flags.map(f=>`<span class="flag-b">${f}</span>`).join('')}</div>`:'')+
+    `<div class="qbody">${body}</div>`+
+    (shown?`<div class="answer"><small>${type==='letter'?'أمثلة مقبولة':'الإجابة'}</small><b>${answer}</b></div><p class="askwho">${cur.trap||solo?'ما النتيجة؟':'من أجاب؟'}</p>`:'')+
+    `<div class="qbtns">${actions}</div>`+lifebar+
+    `<div class="qfoot"><button type="button" class="btn" data-act="cancel">أغلقوا السؤال دون احتساب</button></div>`;
+  paintTimer();
+}
+function useLife(id){
+  const cur=S.cur;if(!cur||cur.phase==='shown'||cur.trap||id==='pit'||!S.life[cur.team][id])return;
+  S.life[cur.team][id]=false;cur.used.push(id);cur[id]=true;
+  if(id==='call'){
+    if(cur.phase==='prep'){T.left+=30;T.total=T.left}
+    else if(T.mode==='main'){T.left+=30;T.total=Math.max(T.total,T.left)}
+    else setTimer(30,'main');
+  }
+  if(id==='trap'){
+    cur.ans=1-cur.team;cur.peek=false;
+    if(cur.phase==='prep'){T.total=T.left=S.qTime}else setTimer(S.qTime,'main');
+  }
+  renderQ();save();
+}
+function award(code){
+  const cur=S.cur;if(!cur||cur.phase!=='shown')return;
+  const cell=S.cells[cur.cell],p=cell.p;let w=null;
+  if(code==='ok')w=cur.ans;
+  else if(code==='0'||code==='1')w=+code;
+  else if(code==='fail'&&cur.trap)S.scores[cur.ans]-=p;
+  if(w!=null){S.scores[w]+=p;if(cur.pit&&!cur.trap&&w===cur.team)S.scores[1-w]-=p}
+  cell.done=true;cell.w=w;
+  const used=new Set(store.get('bqa.used',[]));used.add(cell.c+':'+cell.i);store.set('bqa.used',[...used]);
+  S.cur=null;S.turn=1-cur.team;S.armed=false;
+  $('#qmodal').hidden=true;T.running=false;
+  if(S.cells.every(c=>c.done)){S.over=true;show('end')}else{renderBoard();save()}
+}
+function cancelQ(){
+  const cur=S.cur;if(!cur)return;
+  cur.used.forEach(id=>{S.life[cur.team][id]=true});
+  S.cur=null;T.running=false;$('#qmodal').hidden=true;renderBoard();save();
+}
+
+/* ---------- النهاية ---------- */
+function renderEnd(){
+  const [a,b]=S.scores,w=a===b?-1:a>b?0:1;
+  $('#endin').innerHTML=`<p class="kicker">${w<0?'انتهت اللعبة':'البقاء للأذكى، والباقي هو'}</p>`+
+    `<h2 style="--c:${w<0?'var(--bone)':col(w)}">${w<0?'تعادل':esc(S.names[w])}</h2>`+
+    `<p class="lede">${w<0?'تساوى الفريقان في النقاط.':`فاز بفارق ${Math.abs(a-b)} نقطة.`}</p>`+
+    `<div class="final"><div>${esc(S.names[0])}<b>${a}</b></div><div class="b">${esc(S.names[1])}<b>${b}</b></div></div>`+
+    `<div class="chips" style="justify-content:center;align-items:center"><button type="button" class="btn primary big" data-act="again">لعبة جديدة في الروم نفسه</button>`+
+    `<button type="button" class="btn" data-act="home">الصفحة الرئيسية</button></div>`;
+}
+function newGame(){   // الروم نفسه بكوده وأسماء فريقيه ووسائله، واختيار فئات جديد
+  cfg.names=S.names.map((n,i)=>n===DEF[i]?'':n);cfg.picks=[[],[]];
+  S=null;syncInputs();show('setup');
+}
+function resumeGame(){
+  $('#setup').hidden=true;
+  if(S.cur){T.left=S.cur.left!=null?S.cur.left:S.qTime;T.total=S.cur.ttotal||S.qTime;T.mode=S.cur.tmode||'main';T.running=false}
+  show('board');
+  if(S.cur){$('#qmodal').hidden=false;renderQ()}
+}
+function syncInputs(){
+  $('#nameA').value=cfg.names[0];$('#nameB').value=cfg.names[1];
+  $('#qTime').value=cfg.qTime;$('#stealTime').value=cfg.stealTime;
+}
+function ask(text,yes,cb){$('#asktext').textContent=text;$('#askyes').textContent=yes;askCb=cb;$('#confirm').hidden=false;$('#askyes').focus()}
+
+/* ---------- الأحداث ---------- */
+function act(a,d){
+  const cur=S&&S.cur;
+  if(a==='go')startGame();
+  else if(a==='random'){
+    const taken=new Set(cfg.picks.flat()),pool=shuffle(BANK.map(c=>c.id).filter(id=>!taken.has(id)));
+    cfg.picks.forEach(p=>{while(p.length<3)p.push(pool.pop())});changed();
+  }
+  else if(a==='allrandom'){const pool=shuffle(BANK.map(c=>c.id));cfg.picks=[pool.slice(0,3),pool.slice(3,6)];changed()}
+  else if(a==='clear'){cfg.picks=[[],[]];changed()}
+  else if(a==='resetused')ask('سيبدأ سجل الأسئلة من جديد، وقد تعود أسئلة لعبتموها من قبل. هل تريدون ذلك؟','ابدأوا السجل من جديد',()=>{store.del('bqa.used');$('#usedmsg').textContent='بدأ السجل من جديد.'});
+  else if(a==='create')createRoom();
+  else if(a==='enter')openRoom(d.code);
+  else if(a==='home')leaveRoom();
+  else if(a==='delroom'){
+    const code=d.code;
+    ask(`حذف الروم ${code} مع اختياراته ولعبته؟`,'احذفوا الروم',()=>{delete rooms[code];persist();renderHome()});
+  }
+  else if(a==='arm'){if(S.life[S.turn].pit){S.armed=!S.armed;renderBoard();save()}}
+  else if(a==='adj'){S.scores[+d.team]+=+d.d;renderBoard();save()}
+  else if(a==='swap'){S.turn=1-S.turn;S.armed=false;renderBoard();save()}
+  else if(a==='endgame')ask('إنهاء اللعبة الآن وإعلان النتيجة؟','أنهوا اللعبة',()=>{S.over=true;show('end')});
+  else if(a==='full'){try{const r=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+  else if(a==='pause'&&cur){T.running=!T.running;T.last=performance.now();renderQ()}
+  else if(a==='peek'&&cur){cur.peek=!cur.peek;renderQ()}
+  else if(a==='run'&&cur){cur.phase='run';cur.peek=false;setTimer(T.left>0?T.left:S.qTime,'main');renderQ();save()}
+  else if(a==='reveal'&&cur){cur.phase='shown';T.running=false;renderQ();save()}
+  else if(a==='cancel')cancelQ();
+  else if(a==='again')newGame();
+  else if(a==='yes'){$('#confirm').hidden=true;const cb=askCb;askCb=null;if(cb)cb()}
+  else if(a==='no'){$('#confirm').hidden=true;askCb=null}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const d=b.dataset;
+  if(d.cat){
+    let had=false;
+    cfg.picks.forEach(p=>{const i=p.indexOf(d.cat);if(i>=0){p.splice(i,1);had=true}});
+    if(!had){const t=pickerTeam();if(t>=0)cfg.picks[t].push(d.cat)}
+    changed();const n=$(`[data-cat="${d.cat}"]`);if(n)n.focus();
+  }
+  else if(d.life){
+    const t=+d.team,a=cfg.life[t],i=a.indexOf(d.life);
+    if(i>=0)a.splice(i,1);else if(a.length<3)a.push(d.life);
+    changed();const n=$(`[data-life="${d.life}"][data-team="${t}"]`);if(n)n.focus();
+  }
+  else if(d.cell)openCell(+d.cell);
+  else if(d.use)useLife(d.use);
+  else if(d.aw)award(d.aw);
+  else if(d.act)act(d.act,d);
+});
+$('#nameA').addEventListener('input',e=>{cfg.names[0]=e.target.value;changed()});
+$('#nameB').addEventListener('input',e=>{cfg.names[1]=e.target.value;changed()});
+$('#qTime').addEventListener('change',e=>{cfg.qTime=+e.target.value;save()});
+$('#stealTime').addEventListener('change',e=>{cfg.stealTime=+e.target.value;save()});
+$('#joinform').addEventListener('submit',e=>{e.preventDefault();joinRoom()});
+$('#joincode').addEventListener('input',e=>{e.target.value=normCode(e.target.value)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#confirm').hidden)act('no',{})});
+
+/* ---------- الإقلاع ---------- */
+function boot(data){
+  $('#legend').innerHTML=LIFE.map(l=>`<li><b>${l.name}</b><i>${l.when}</i><br>${l.text}</li>`).join('');
+  $('#bankinfo').textContent=`في البنك ${BANK.length} فئة و${BANK.reduce((n,c)=>n+c.q.length,0)} سؤالًا، وتُسحب أسئلة كل لعبة منه عشوائيًا.`;
+  rooms=cleanRooms(store.get('bqa.rooms',{}));
+  if(!Object.keys(rooms).length&&data&&data.rooms)rooms=cleanRooms(data.rooms);   // تحديث الصفحة حيث لا يتوفر تخزين المتصفح
+  migrateOld();
+  const want=data&&typeof data.room==='string'?data.room:'';
+  if(!(want&&openRoom(want)))show('home');
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>{save();return {room:R?R.code:'',rooms}});
+if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{});
+async function poll(){
+  if(!sync.on||!R||applying||!$('#confirm').hidden)return;
+  const code=R.code,v=await sync.get(code,'/v');
+  if(typeof v!=='number'||!R||R.code!==code||v<=(R.v||0))return;
+  const r=await sync.get(code),c=r&&cleanRooms({[code]:r})[code];
+  if(!c||!R||R.code!==code||c.v<=(R.v||0))return;
+  applying=true;
+  try{
+    rooms[code]=c;R=c;cfg=c.cfg;S=c.S||null;syncInputs();persist();
+    if(S&&S.over)show('end');else if(S)resumeGame();else show('setup');
+  }finally{applying=false}
+}
+setInterval(poll,2000);
+setInterval(tick,200);
+})();
+</script>
+</body>
+</html>
